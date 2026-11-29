@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noob proeft</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #fff; font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  canvas { height: calc(100vh - 70px); max-width: 100vw; aspect-ratio: 9 / 16; background: #000; }
+  .bar { display: flex; gap: 10px; align-items: center; }
+  button { font-size: 16px; padding: 8px 16px; border-radius: 8px; border: 0; cursor: pointer; }
+  input[type=range] { width: 260px; }
+  body.render { display: block; }
+  body.render canvas { height: auto; }
+  body.render .bar { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar">
+  <button id="play">▶ Afspelen</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span id="time">0.0s</span>
+</div>
+<script type="module">
+import { createEngine } from './src/engine.js';
+
+const qs = new URLSearchParams(location.search);
+const epName = qs.get('ep') || 'tosti';
+const renderMode = qs.has('render');
+if (renderMode) document.body.classList.add('render');
+
+const ep = await (await fetch(`episodes/${epName}.json`)).json();
+const canvas = document.getElementById('c');
+const engine = await createEngine(canvas, ep, '.');
+engine.render(0);
+
+// Voor het render-script
+window.__engine = {
+  duration: engine.duration,
+  cues: engine.cues,
+  frame(t, q = 0.93) { engine.render(t); return canvas.toDataURL('image/jpeg', q); },
+};
+window.__ready = true;
+
+if (!renderMode) {
+  // Preview met geluid in de browser
+  const ac = new AudioContext();
+  const buffers = {};
+  await Promise.all([...new Set(engine.cues.map((c) => c.sfx))].map(async (n) => {
+    try { buffers[n] = await ac.decodeAudioData(await (await fetch(`assets/sfx/${n}.mp3`)).arrayBuffer()); } catch {}
+  }));
+  let playing = false, t0 = 0, offset = 0, nodes = [];
+  const scrub = document.getElementById('scrub');
+  const timeEl = document.getElementById('time');
+  const btn = document.getElementById('play');
+  const now = () => (playing ? ac.currentTime - t0 : offset);
+
+  function stopAudio() { nodes.forEach((n) => { try { n.stop(); } catch {} }); nodes = []; }
+  function startAudio(from) {
+    for (const c of engine.cues) {
+      const b = buffers[c.sfx];
+      if (!b) continue;
+      const end = c.t + (c.dur ?? b.duration);
+      if (end <= from) continue;
+      const src = ac.createBufferSource();
+      src.buffer = b;
+      src.loop = !!c.loop;
+      const g = ac.createGain();
+      g.gain.value = c.vol;
+      src.connect(g).connect(ac.destination);
+      const when = Math.max(0, c.t - from);
+      const into = Math.max(0, from - c.t);
+      src.start(ac.currentTime + when, c.loop ? into % b.duration : into);
+      if (c.dur) src.stop(ac.currentTime + when + c.dur - into);
+      nodes.push(src);
+    }
+  }
+  btn.onclick = async () => {
+    await ac.resume();
+    if (playing) { offset = now(); playing = false; stopAudio(); btn.textContent = '▶ Afspelen'; return; }
+    if (offset >= engine.duration - 0.05) offset = 0;
+    t0 = ac.currentTime - offset; playing = true; startAudio(offset); btn.textContent = '⏸ Pauze';
+  };
+  scrub.oninput = () => {
+    offset = (scrub.value / 1000) * engine.duration;
+    if (playing) { stopAudio(); t0 = ac.currentTime - offset; startAudio(offset); }
+  };
+  (function loop() {
+    let t = now();
+    if (playing && t >= engine.duration) { playing = false; offset = engine.duration; stopAudio(); btn.textContent = '▶ Afspelen'; t = offset; }
+    engine.render(t);
+    scrub.value = Math.round((t / engine.duration) * 1000);
+    timeEl.textContent = t.toFixed(1) + 's';
+    requestAnimationFrame(loop);
+  })();
+}
+</script>
+</body>
+</html>

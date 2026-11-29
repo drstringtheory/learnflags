@@ -1,0 +1,55 @@
+# Noob proeft – video-generator
+
+Maakt korte staande video's (1080×1920, ~28 sec) waarin Noob eten test, helemaal met code:
+geen filmen, geen voiceover. Plaatjes + animatie + geluidseffecten + muziek → MP4.
+
+## Video maken
+
+```bash
+cd noob-video
+node scripts/render.mjs tosti            # -> out/tosti.mp4  (~1 minuut)
+node scripts/render.mjs tosti --stills   # snel een paar losse beelden checken
+```
+
+Bekijken in de browser (met geluid, met tijdbalk): start een webservertje in deze map,
+bijvoorbeeld `npx serve .`, en open `index.html?ep=tosti`.
+
+## Nieuwe aflevering
+
+Kopieer `episodes/tosti.json` naar bijvoorbeeld `episodes/kaas.json` en pas aan:
+
+| veld | betekenis |
+|---|---|
+| `foodName`, `title` | tekst bovenin |
+| `rounds[].label`, `count` | wat er in het blokje staat en tot hoeveel de teller loopt |
+| `rounds[].look` | hoe het eten eruit ziet na het vuur: `toast` (0–1, bruiner), `glow` (gloeit rood), `steam`, `grill` (grillstrepen), `melt` (gesmolten kaas) |
+| `rounds[].transform` | `true` = *poef*-verandering aan het eind (met `transformLabel`) |
+| `rounds[].bites` | aantal happen (bij meer dan 1 is het eten na de laatste hap op) |
+| `rounds[].result` | `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
+| `rounds[].text` | grote tekst bij de reactie |
+| `rounds[].cookTime` | (optioneel) hoe lang die ronde in beeld duurt, in seconden |
+
+Render daarna met `node scripts/render.mjs kaas`.
+
+## Geluiden
+
+Alle geluidjes en de muziek staan in `assets/sfx/` en zijn gemaakt met ElevenLabs.
+De prompts staan in `assets/sfx/sounds.json`. Opnieuw maken:
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/gen-sfx.mjs              # alleen ontbrekende
+NODE_USE_ENV_PROXY=1 node scripts/gen-sfx.mjs bite --force # één geluid opnieuw
+```
+
+## Opbouw
+
+- `src/timeline.js` – zet een aflevering om in scènes + geluidsmomenten
+- `src/engine.js` – tekent elk frame (Noob, eten met happen, vuur, effecten, tekst)
+- `scripts/render.mjs` – rendert frames met Chromium en mixt geluid met ffmpeg
+
+## Bronnen
+
+- Plaatjes: [Microsoft Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) (MIT-licentie)
+- Lettertype: Lilita One (SIL Open Font License)
+- Geluid en muziek: gegenereerd met ElevenLabs
+- Noob zelf wordt in code getekend
