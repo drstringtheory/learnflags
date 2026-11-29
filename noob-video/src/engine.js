@@ -24,9 +24,9 @@ const PILL_X = [190, 540, 890];
 const PILL_Y = 300;
 
 const RESULT = {
-  yuck: { face: 'yuck', emoji: 'nauseated', badge: 'cross', color: '#8BE03A', tint: '#6CC43A' },
-  hot: { face: 'hot', emoji: 'hotface', badge: 'hotface', color: '#FF5A2A', tint: '#FF3B1F' },
-  yum: { face: 'yum', emoji: 'yum', badge: 'check', color: '#FFD43B', tint: null },
+  yuck: { face: 'yuck', emoji: 'nauseated', badge: 'cross', sound: 'BLEHHH!', color: '#8BE03A', tint: '#6CC43A' },
+  hot: { face: 'hot', emoji: 'hotface', badge: 'hotface', sound: 'AAAH!!', color: '#FF5A2A', tint: '#FF3B1F' },
+  yum: { face: 'yum', emoji: 'yum', badge: 'check', sound: 'MMMM!', color: '#FFD43B', tint: null },
 };
 
 const BITES = [[-118, -28, 72], [-108, 70, 70], [-40, -95, 80]];
@@ -904,6 +904,9 @@ export async function createEngine(canvas, ep, base = '.') {
     drawImg('boom', x, y - 40 * (1 - fly), size * 1.35, t * 0.5, alpha * 0.55 * (1 - fly));
     drawImg(R.emoji, x, y - 40 * (1 - fly), size, Math.sin(t * 10) * 0.1, alpha);
     drawImg(R.badge === R.emoji ? 'boom' : R.badge, x + size * 0.42, y + size * 0.3, size * 0.45, -0.15, alpha * (R.badge === R.emoji ? 0 : 1));
+    // klanknabootsing (geen echte woorden): BLEHHH!, AAAH!!, MMMM!
+    const word = r.sound ?? R.sound;
+    if (word) text(word, x - 20, y + 150, 120, R.color, { rot: -0.08, scale: sc * (1 - fly), alpha, lw: 20, maxW: 560 });
   }
 
   function drawTransformLabel(st, t) {

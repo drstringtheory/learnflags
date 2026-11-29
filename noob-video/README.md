@@ -1,7 +1,7 @@
 # Noob proeft – video-generator
 
 Maakt korte staande video's (1080×1920, ~28 sec) waarin Noob eten test, helemaal met code:
-geen filmen, geen voiceover en taalloos: behalve de tijden staat er geen tekst in beeld. Plaatjes + animatie + geluidseffecten + muziek → MP4.
+geen filmen, geen voiceover en taalloos: behalve de tijden en klanken als BLEHHH!/MMMM! staat er geen tekst in beeld. Plaatjes + animatie + geluidseffecten + muziek → MP4.
 
 ## Video maken
 
@@ -25,6 +25,7 @@ Kopieer `episodes/tosti.json` naar bijvoorbeeld `episodes/kaas.json` en pas aan:
 | `rounds[].transform` | `true` = *poef*-verandering aan het eind |
 | `rounds[].bites` | aantal happen (bij meer dan 1 is het eten na de laatste hap op) |
 | `rounds[].result` | `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
+| `rounds[].sound` | (optioneel) eigen klank bij de reactie, bijv. `"BWEEK!"` (standaard BLEHHH!, AAAH!!, MMMM!) |
 | `rounds[].cookTime` | (optioneel) hoe lang die ronde in beeld duurt, in seconden |
 
 Render daarna met `node scripts/render.mjs kaas`.
