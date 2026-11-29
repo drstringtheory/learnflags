@@ -1,4 +1,5 @@
 {
+  "scene": "beach",
   "food": { "image": "icecream", "splitY": 0.58, "dripColor": "#F4CD8A" },
   "rounds": [
     {

@@ -55,7 +55,7 @@ export async function createEngine(canvas, ep, base = '.') {
   canvas.width = W;
   canvas.height = H;
 
-  const names = ['icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
+  const names = ['palm', 'parasol', 'cocktail', 'coconut', 'shell', 'crab', 'pineapple', 'sun', 'icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
     'star', 'cross', 'check', 'anger', 'nauseated', 'hotface', 'yum', 'drool', 'rock', 'flower',
     'point_down', 'stopwatch', 'heart_eyes'];
   const img = {};
@@ -69,7 +69,7 @@ export async function createEngine(canvas, ep, base = '.') {
   document.fonts.add(await font.load());
 
   const tl = buildTimeline(ep);
-  const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250 });
+  const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250, groundColor: ep.scene === 'beach' ? 0xd8b779 : 0x5c8a3c });
   const off = document.createElement('canvas');
   off.width = off.height = 440;
   const fc = off.getContext('2d');
@@ -363,7 +363,187 @@ export async function createEngine(canvas, ep, base = '.') {
   }
 
   // ---------- background ----------
+  // ---------- strand ----------
+  const HORIZON = 1180, SHORE = 1330;
+  function drawBeach(t) {
+    const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
+    sky.addColorStop(0, '#3FA9F5');
+    sky.addColorStop(0.75, '#9FD8FF');
+    sky.addColorStop(1, '#FFE9C2');
+    ctx.fillStyle = sky;
+    ctx.fillRect(-200, -200, W + 400, HORIZON + 200);
+    drawImg('sun', 900, 600, 230, t * 0.1);
+    for (let k = 0; k < 3; k++) {
+      const x = ((k * 420 + t * (12 + k * 4)) % (W + 400)) - 200;
+      drawImg('cloud', x, 640 + k * 70, 150 + k * 30, 0, 0.85);
+    }
+    // zee
+    const sea = ctx.createLinearGradient(0, HORIZON, 0, SHORE);
+    sea.addColorStop(0, '#1C8FD9');
+    sea.addColorStop(0.6, '#2DB6E8');
+    sea.addColorStop(1, '#6FE0F0');
+    ctx.fillStyle = sea;
+    ctx.fillRect(-200, HORIZON, W + 400, SHORE - HORIZON + 40);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    for (let r = 0; r < 4; r++) {
+      const y = HORIZON + 25 + r * 35;
+      for (let k = 0; k < 7; k++) {
+        const x = ((k * 190 + r * 70 + t * (20 + r * 8)) % (W + 300)) - 150;
+        ctx.beginPath();
+        ctx.arc(x, y + 10, 22 + r * 4, 1.15 * Math.PI, 1.85 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    // zand met schuimrand
+    const sand = ctx.createLinearGradient(0, SHORE, 0, H);
+    sand.addColorStop(0, '#F8E3AE');
+    sand.addColorStop(0.4, '#F1D190');
+    sand.addColorStop(1, '#E2B76F');
+    ctx.fillStyle = sand;
+    ctx.beginPath();
+    ctx.moveTo(-200, SHORE + 20);
+    for (let x = -200; x <= W + 200; x += 40) ctx.lineTo(x, SHORE + 12 + Math.sin(x * 0.02 + t * 1.5) * 8);
+    ctx.lineTo(W + 200, H + 200);
+    ctx.lineTo(-200, H + 200);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    for (let x = -200; x <= W + 200; x += 40) {
+      const y = SHORE + 12 + Math.sin(x * 0.02 + t * 1.5) * 8;
+      x === -200 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(190,140,70,0.35)';
+    for (let k = 0; k < 90; k++) {
+      ctx.beginPath();
+      ctx.arc(rnd(k) * W, SHORE + 40 + rnd(k + 300) * (H - SHORE), 2 + rnd(k + 9) * 3, 0, TAU);
+      ctx.fill();
+    }
+    drawBar(t);
+    drawImg('parasol', 140, SHORE + 20, 260, -0.08);
+    drawImg('palm', -10, GROUND - 260, 560, 0.05 + Math.sin(t * 1.3) * 0.02);
+    drawImg('palm', 1075, GROUND - 300, 600, -0.06 + Math.sin(t * 1.1 + 1) * 0.02);
+    // kuil in het zand onder het vuur
+    ctx.fillStyle = 'rgba(150,100,50,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(FIRE_X, GROUND + 10, 230, 50, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(120,80,30,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(NOOB_X, GROUND + 8, 190, 34, 0, 0, TAU);
+    ctx.fill();
+    drawImg('shell', 120, 1660, 80, 0.3);
+    drawImg('crab', 960, 1700 + Math.abs(Math.sin(t * 4)) * -8, 100, Math.sin(t * 3) * 0.1);
+    drawImg('shell', 620, 1780, 60, -0.4);
+    drawImg('coconut', 470, 1600, 80, 0.2);
+  }
+
+  // strandbar met rieten dak, lampjes en drankjes (zonder tekst)
+  function drawBar(t) {
+    const cx = 600, base = SHORE + 50, w = 400;
+    const x0 = cx - w / 2;
+    // schaduw
+    ctx.fillStyle = 'rgba(120,80,30,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx, base + 6, w * 0.62, 26, 0, 0, TAU);
+    ctx.fill();
+    // palen
+    ctx.fillStyle = '#8A5A2B';
+    for (const px of [x0 + 12, x0 + w - 36]) ctx.fillRect(px, base - 330, 24, 330);
+    // achterwand
+    ctx.fillStyle = '#B9824A';
+    ctx.fillRect(x0 + 30, base - 300, w - 60, 150);
+    // planken met drankjes
+    ctx.fillStyle = '#7A4A22';
+    ctx.fillRect(x0 + 30, base - 225, w - 60, 10);
+    for (let k = 0; k < 5; k++) {
+      const bx = x0 + 70 + k * 65;
+      ctx.fillStyle = ['#47B36B', '#E85D5D', '#F2B134', '#5DA9E8', '#B06BE0'][k];
+      ctx.beginPath();
+      ctx.roundRect(bx - 10, base - 290, 20, 62, 6);
+      ctx.fill();
+      ctx.fillRect(bx - 4, base - 302, 8, 14);
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.fillRect(bx - 6, base - 282, 4, 40);
+    }
+    // toonbank
+    const g = ctx.createLinearGradient(0, base - 150, 0, base);
+    g.addColorStop(0, '#C98B4A');
+    g.addColorStop(1, '#9A6130');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, base - 150, w, 150);
+    ctx.strokeStyle = 'rgba(80,45,15,0.45)';
+    ctx.lineWidth = 4;
+    for (let k = 1; k < 8; k++) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + (k * w) / 8, base - 140);
+      ctx.lineTo(x0 + (k * w) / 8, base);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#E8B56A';
+    ctx.beginPath();
+    ctx.roundRect(x0 - 16, base - 166, w + 32, 22, 8);
+    ctx.fill();
+    drawImg('cocktail', x0 + 70, base - 205, 90, -0.05);
+    drawImg('pineapple', x0 + w / 2, base - 215, 95);
+    drawImg('cocktail', x0 + w - 70, base - 205, 90, 0.08);
+    // rieten dak met franje
+    const ry = base - 330;
+    ctx.fillStyle = '#E0B45C';
+    ctx.beginPath();
+    ctx.moveTo(x0 - 60, ry + 20);
+    ctx.lineTo(cx, ry - 120);
+    ctx.lineTo(x0 + w + 60, ry + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,100,30,0.6)';
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 14; k++) {
+      const fx = x0 - 50 + k * ((w + 100) / 13);
+      ctx.beginPath();
+      ctx.moveTo(cx + (fx - cx) * 0.15, ry - 100);
+      ctx.lineTo(fx, ry + 18);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#C9963E';
+    for (let k = 0; k < 18; k++) {
+      const fx = x0 - 60 + k * ((w + 120) / 17);
+      const len = 30 + rnd(k + 70) * 22 + Math.sin(t * 2 + k) * 3;
+      ctx.beginPath();
+      ctx.moveTo(fx - 16, ry + 14);
+      ctx.lineTo(fx + 16, ry + 14);
+      ctx.lineTo(fx, ry + 14 + len);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // lampjes
+    ctx.strokeStyle = 'rgba(60,40,20,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 40, ry + 40);
+    ctx.quadraticCurveTo(cx, ry + 110, x0 + w + 40, ry + 40);
+    ctx.stroke();
+    const cols = ['#FF5E5E', '#FFD23F', '#5EE38B', '#5EC8FF', '#FF8BE0'];
+    for (let k = 0; k <= 10; k++) {
+      const u = k / 10;
+      const lx = (1 - u) * (1 - u) * (x0 - 40) + 2 * (1 - u) * u * cx + u * u * (x0 + w + 40);
+      const ly = (1 - u) * (1 - u) * (ry + 40) + 2 * (1 - u) * u * (ry + 110) + u * u * (ry + 40);
+      const on = 0.6 + 0.4 * Math.sin(t * 4 + k * 1.7);
+      ctx.fillStyle = cols[k % cols.length];
+      ctx.globalAlpha = on;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 12, 10, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function drawBackground(t) {
+    if (ep.scene === 'beach') return drawBeach(t);
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
     sky.addColorStop(0, '#4FB3F6');
     sky.addColorStop(0.7, '#A8DBFF');

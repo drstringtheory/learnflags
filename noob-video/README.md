@@ -20,11 +20,13 @@ Kopieer `episodes/tosti.json` naar bijvoorbeeld `episodes/kaas.json` en pas aan:
 
 | veld | betekenis |
 |---|---|
+| `scene` | (optioneel) achtergrond: standaard grasveld, of `"beach"` (strand met strandbar) |
+| `food` | (optioneel) ander eten: `image`, `splitY` (waar het smeltende deel ophoudt), `dripColor` |
 | `rounds[].label`, `count` | wat er in het blokje staat en tot hoeveel de teller loopt |
-| `rounds[].look` | hoe het eten eruit ziet na het vuur: `toast` (0–1, bruiner), `glow` (gloeit rood), `steam`, `grill` (grillstrepen), `melt` (gesmolten kaas) |
-| `rounds[].transform` | `true` = *poef*-verandering aan het eind |
+| `rounds[].look` | hoe het eten eruit ziet na het vuur: `toast` (0–1, bruiner), `glow` (gloeit rood), `steam`, `grill` (grillstrepen), `melt` (gesmolten kaas), `drip` en `sag` (0–1, druipen en inzakken) |
+| `rounds[].transform` | `true` = *poef*-verandering aan het eind; met `transformTo` (bijv. `{ "image": "burger" }`) wordt het iets anders |
 | `rounds[].bites` | aantal happen (bij meer dan 1 is het eten na de laatste hap op) |
-| `rounds[].result` | `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
+| `rounds[].result` | `cold` (brain freeze), `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
 | `rounds[].sound` | (optioneel) eigen klank bij de reactie, bijv. `"BWEEK!"` (standaard BLEHHH!, AAAH!!, MMMM!) |
 | `rounds[].cookTime` | (optioneel) hoe lang die ronde in beeld duurt, in seconden |
 

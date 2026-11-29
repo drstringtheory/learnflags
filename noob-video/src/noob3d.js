@@ -6,7 +6,7 @@ import { drawFace } from './faces.js';
 
 const FACE_W = 576, FACE_H = 456, FACE_SCALE = 3.5; // textuur: ~165 x 130 eenheden
 
-export function createNoob3D({ W, top, height, pixelRatio = 1.25, x, ground, scale, fireX, fireY }) {
+export function createNoob3D({ W, top, height, pixelRatio = 1.25, x, ground, scale, fireX, fireY, groundColor = 0x5c8a3c }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(W, height, false);
@@ -18,7 +18,7 @@ export function createNoob3D({ W, top, height, pixelRatio = 1.25, x, ground, sca
   cam.position.z = 2000;
 
   // licht: lucht + zon + warme gloed van het kampvuur
-  scene.add(new THREE.HemisphereLight(0xe3f2ff, 0x5c8a3c, 1.25));
+  scene.add(new THREE.HemisphereLight(0xe3f2ff, groundColor, 1.25));
   const sun = new THREE.DirectionalLight(0xfff6e8, 2.0);
   sun.position.set(x - 500, -(ground - 900), 900);
   sun.target.position.set(x, -(ground - 300), 0);
