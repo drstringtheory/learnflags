@@ -43,7 +43,9 @@ NODE_USE_ENV_PROXY=1 node scripts/gen-sfx.mjs bite --force # één geluid opnieu
 ## Opbouw
 
 - `src/timeline.js` – zet een aflevering om in scènes + geluidsmomenten
-- `src/engine.js` – tekent elk frame (Noob, eten met happen, vuur, effecten, tekst)
+- `src/engine.js` – tekent elk frame (2D-achtergrond, eten met happen, vuur, effecten)
+- `src/noob3d.js` – Noob als echt 3D-model (three.js), over de 2D-achtergrond
+- `src/faces.js` – Noobs gezichtsuitdrukkingen (blij, nieuwsgierig, wow, happen, kauwen, vies, heet, verliefd op eten)
 - `scripts/render.mjs` – rendert frames met Chromium en mixt geluid met ffmpeg
 
 ## Bronnen
@@ -51,4 +53,4 @@ NODE_USE_ENV_PROXY=1 node scripts/gen-sfx.mjs bite --force # één geluid opnieu
 - Plaatjes: [Microsoft Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) (MIT-licentie)
 - Lettertype: Lilita One (SIL Open Font License)
 - Geluid en muziek: gegenereerd met ElevenLabs
-- Noob zelf wordt in code getekend
+- Noob is een 3D-model gebouwd met three.js (MIT-licentie)

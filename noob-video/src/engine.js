@@ -1,6 +1,7 @@
 // Tekent elk frame van de video als functie van de tijd t (seconden).
 // Alles is deterministisch: hetzelfde t geeft altijd hetzelfde beeld.
 import { buildTimeline } from './timeline.js';
+import { createNoob3D } from './noob3d.js';
 
 export const W = 1080;
 export const H = 1920;
@@ -67,6 +68,7 @@ export async function createEngine(canvas, ep, base = '.') {
   document.fonts.add(await font.load());
 
   const tl = buildTimeline(ep);
+  const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250 });
   const off = document.createElement('canvas');
   off.width = off.height = 440;
   const fc = off.getContext('2d');
@@ -112,31 +114,6 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.restore();
   }
 
-  // blok met 3D-achtige belichting
-  function block(x, y, w, h, [base, light, dark], r = 16) {
-    const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, light);
-    g.addColorStop(0.45, base);
-    g.addColorStop(1, dark);
-    rrect(ctx, x, y, w, h, r);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(x, y, w, h * 0.12);
-    ctx.fillStyle = 'rgba(0,0,0,0.14)';
-    ctx.fillRect(x + w * 0.84, y, w * 0.16, h);
-    ctx.restore();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(30,20,10,0.35)';
-    rrect(ctx, x, y, w, h, r);
-    ctx.stroke();
-  }
-
-  const YEL = ['#F5CD2F', '#FFE680', '#D9A512'];
-  const BLU = ['#2470E0', '#5C9CF5', '#1450A8'];
-  const GRN = ['#A2C93A', '#C6E46A', '#7A9F22'];
 
   // ---------- scene state ----------
   function segAt(t) {
@@ -306,7 +283,65 @@ export async function createEngine(canvas, ep, base = '.') {
         break;
       }
     }
+    expressive(st);
     return st;
+  }
+
+  // extra expressie: kijkrichting, hoofd draaien, hoofd vervormen
+  function expressive(st) {
+    const n = st.noob, s = st.seg, p = st.p, t = st.t;
+    n.yaw = 0.3;
+    n.look = { x: 0, y: 0 };
+    n.headTurn = 0;
+    n.headNod = 0;
+    n.headSquash = 0;
+    switch (s.type) {
+      case 'intro':
+        n.headSquash = -n.squash * 0.8;
+        n.headTurn = Math.sin(t * 3) * 0.15;
+        break;
+      case 'select':
+        n.look = { x: 0.3, y: -1 };
+        n.headNod = -0.18;
+        n.headTurn = 0.15;
+        break;
+      case 'toFire':
+      case 'cook':
+      case 'poof':
+        n.look = { x: 1, y: 0.4 };
+        n.headTurn = 0.2;
+        n.yaw = 0.32;
+        if (s.type === 'cook' && ep.rounds[s.round].transform) n.headSquash = -0.05 * p * Math.abs(Math.sin(t * 12));
+        if (s.type === 'poof') n.headSquash = -0.12 * Math.sin(p * Math.PI);
+        break;
+      case 'toMouth':
+        n.look = { x: 1, y: 0.2 };
+        n.headTurn = 0.3;
+        break;
+      case 'bite':
+        n.look = { x: 1, y: 0.2 };
+        n.headTurn = 0.25;
+        n.headSquash = n.face === 'open' ? -0.06 : 0.05 * Math.sin(t * 28);
+        break;
+      case 'react': {
+        n.yaw = 0.12;
+        const fade = 1 - clamp((p - 0.85) / 0.15);
+        if (s.result === 'yuck') {
+          n.headSquash = 0.06 * Math.sin(t * 42) * (1 - p);
+          n.headTurn = -0.35 * easeOut(clamp(p / 0.2)) * fade;
+        } else if (s.result === 'hot') {
+          n.headSquash = -0.14 * (0.5 + 0.5 * Math.sin(t * 14)) * fade;
+        } else {
+          n.headSquash = 0.07 * Math.sin(t * 16) * fade;
+          n.headTurn = Math.sin(t * 8) * 0.25 * fade;
+        }
+        break;
+      }
+      case 'outro':
+        n.yaw = 0.2;
+        n.headTurn = Math.sin(t * 4) * 0.2;
+        break;
+    }
   }
 
   // ---------- background ----------
@@ -415,198 +450,28 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.globalAlpha = 1;
   }
 
-  // ---------- Noob ----------
-  function noobMatrix(n) {
-    return { x: NOOB_X, y: GROUND - n.jump, tilt: n.tilt, sx: NOOB_S * (1 + n.squash * 0.6), sy: NOOB_S * (1 - n.squash) };
-  }
-  function toWorld(n, lx, ly) {
-    const m = noobMatrix(n);
-    const x = lx * m.sx, y = ly * m.sy;
-    const c = Math.cos(m.tilt), s = Math.sin(m.tilt);
-    return { x: m.x + x * c - y * s, y: m.y + x * s + y * c };
-  }
-  const armEnd = (pivotX, a) => ({ x: pivotX - 175 * Math.sin(a), y: -390 + 175 * Math.cos(a) });
-
-  function drawArm(pivotX, a) {
-    ctx.save();
-    ctx.translate(pivotX, -390);
-    ctx.rotate(a);
-    block(-50, -12, 100, 205, YEL, 20);
-    ctx.restore();
-  }
-
+  // ---------- Noob (3D) ----------
   function drawNoob(st) {
     const n = st.noob;
-    const m = noobMatrix(n);
-    // stokje (achter de hand)
-    if (st.food && st.food.scale > 0.02 && st.seg.type !== 'intro' || (st.seg.type === 'intro' && st.food)) {
-      if (st.food && !(st.seg.type === 'react' && st.seg.result === 'yum')) {
-        const hl = armEnd(150, n.armR);
-        const h = toWorld(n, hl.x, hl.y);
-        const f = st.food.pos;
-        const dx = f.x - h.x, dy = f.y - h.y;
-        const L = Math.hypot(dx, dy) || 1;
-        ctx.strokeStyle = '#7A4A22';
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 13;
-        ctx.beginPath();
-        ctx.moveTo(h.x - (dx / L) * 40, h.y - (dy / L) * 40);
-        ctx.lineTo(f.x, f.y);
-        ctx.stroke();
-        ctx.strokeStyle = '#A8703A';
-        ctx.lineWidth = 5;
-        ctx.stroke();
-      }
-    }
-    ctx.save();
-    ctx.translate(m.x, m.y);
-    ctx.rotate(m.tilt);
-    ctx.scale(m.sx, m.sy);
-    // benen
-    block(-100, -205, 98, 205, GRN, 14);
-    block(2, -205, 98, 205, GRN, 14);
-    // linkerarm, romp
-    drawArm(-150, n.armL);
-    block(-100, -405, 200, 205, BLU, 18);
-    // hoofd
-    ctx.save();
-    ctx.translate(0, -467);
-    ctx.rotate(n.shake);
-    ctx.translate(0, 467);
-    block(-78, -545, 156, 145, YEL, 46);
-    if (n.tint > 0) {
-      ctx.globalAlpha = n.tint;
-      ctx.fillStyle = n.tintColor;
-      rrect(ctx, -78, -545, 156, 145, 46);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    drawFace(n, st.t);
-    ctx.restore();
-    drawArm(150, n.armR);
-    ctx.restore();
-  }
-
-  function eye(x, y, rx = 11, ry = 21) {
-    ctx.fillStyle = '#111';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    ctx.fill();
-  }
-
-  function drawFace(n, t) {
-    const ey = -485;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 7;
-    const openMouth = (o, y = -438, rx = 28) => {
-      ctx.fillStyle = '#5A0F12';
+    noob3d.update(n, st.t, { fireBoost: st.fireBoost });
+    // stokje (achter Noob, vanuit zijn hand naar het eten)
+    if (st.food && st.food.scale > 0.02 && !(st.seg.type === 'react' && st.seg.result === 'yum')) {
+      const h = noob3d.hand();
+      const f = st.food.pos;
+      const dx = f.x - h.x, dy = f.y - h.y;
+      const L = Math.hypot(dx, dy) || 1;
+      ctx.strokeStyle = '#7A4A22';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 13;
       ctx.beginPath();
-      ctx.ellipse(0, y, rx, 5 + 24 * o, 0, 0, TAU);
-      ctx.fill();
-      if (o > 0.3) {
-        ctx.fillStyle = '#F06A7A';
-        ctx.beginPath();
-        ctx.ellipse(0, y + 14 * o, rx * 0.6, 9 * o, 0, 0, TAU);
-        ctx.fill();
-      }
-    };
-    const blush = (a = 0.5) => {
-      ctx.fillStyle = `rgba(255,110,120,${a})`;
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(s * 52, -452, 15, 9, 0, 0, TAU);
-        ctx.fill();
-      }
-    };
-    const happyEyes = () => {
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(s * 30, ey + 8, 14, Math.PI * 1.1, Math.PI * 1.9);
-        ctx.stroke();
-      }
-    };
-    switch (n.face) {
-      case 'happy':
-        eye(-30, ey); eye(30, ey);
-        ctx.beginPath();
-        ctx.arc(0, -472, 40, 0.18 * Math.PI, 0.82 * Math.PI);
-        ctx.stroke();
-        blush(0.25);
-        break;
-      case 'curious':
-        eye(-30, ey, 11, 19); eye(30, ey - 3, 12, 23);
-        ctx.beginPath();
-        ctx.moveTo(14, ey - 38); ctx.lineTo(46, ey - 44);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(4, -440, 15, 0.15 * Math.PI, 0.85 * Math.PI);
-        ctx.stroke();
-        break;
-      case 'wow':
-        for (const s of [-1, 1]) {
-          eye(s * 30, ey, 15, 25);
-          ctx.fillStyle = '#fff';
-          ctx.beginPath(); ctx.arc(s * 30 + 5, ey - 9, 5.5, 0, TAU); ctx.fill();
-        }
-        openMouth(0.55, -436, 18);
-        break;
-      case 'open':
-        eye(-30, ey); eye(30, ey);
-        openMouth(n.mouth, -438, 30);
-        break;
-      case 'chew':
-      case 'yumchew':
-        if (n.face === 'yumchew') { happyEyes(); blush(0.5); } else { eye(-30, ey, 11, 18); eye(30, ey, 11, 18); }
-        ctx.fillStyle = 'rgba(240,170,40,0.5)';
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 50, -448, 16 + 5 * n.mouth, 0, TAU); ctx.fill(); }
-        ctx.fillStyle = '#5A0F12';
-        ctx.beginPath();
-        ctx.ellipse(0, -440, 18, 3 + 9 * n.mouth, 0, 0, TAU);
-        ctx.fill();
-        break;
-      case 'yuck':
-        for (const s of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(s * 44, ey - 14); ctx.lineTo(s * 20, ey); ctx.lineTo(s * 44, ey + 14);
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        for (let k = 0; k <= 8; k++) {
-          const x = -34 + k * 8.5, y = -446 + (k % 2 ? -7 : 7);
-          k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-        ctx.stroke();
-        ctx.fillStyle = '#F06A7A';
-        ctx.beginPath();
-        ctx.ellipse(12, -428 + Math.sin(t * 12) * 2, 13, 17, 0.2, 0, Math.PI);
-        ctx.fill();
-        break;
-      case 'hot':
-        for (const s of [-1, 1]) {
-          ctx.fillStyle = '#fff';
-          ctx.beginPath(); ctx.arc(s * 30, ey, 19, 0, TAU); ctx.fill();
-          ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 7;
-          eye(s * 30 + Math.sin(t * 30) * 3, ey, 8, 8);
-        }
-        openMouth(n.mouth || 0.9, -432, 32);
-        break;
-      case 'yum':
-        happyEyes();
-        blush(0.6);
-        ctx.fillStyle = '#5A0F12';
-        ctx.beginPath();
-        ctx.moveTo(-34, -455);
-        ctx.arc(0, -455, 34, 0, Math.PI);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#F06A7A';
-        ctx.beginPath();
-        ctx.ellipse(0, -430, 18, 8, 0, 0, TAU);
-        ctx.fill();
-        break;
+      ctx.moveTo(h.x - (dx / L) * 40, h.y - (dy / L) * 40);
+      ctx.lineTo(f.x, f.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#A8703A';
+      ctx.lineWidth = 5;
+      ctx.stroke();
     }
+    ctx.drawImage(noob3d.render(), 0, noob3d.top, W, noob3d.height);
   }
 
   // ---------- food ----------
@@ -740,7 +605,7 @@ export async function createEngine(canvas, ep, base = '.') {
     }
   }
 
-  function headWorld(n) { return toWorld(n, 0, -467); }
+  function headWorld() { return noob3d.head(); }
 
   function drawSteamHead(n, t) {
     const h = headWorld(n);
