@@ -2,10 +2,11 @@
 // Alles in seconden. De engine tekent per tijdstip; het render-script mixt de geluiden.
 
 const DEFAULT_COOK = [1.6, 2.1, 2.9];
-const REACT_DUR = { yuck: 2.0, hot: 2.3, yum: 2.5 };
+const REACT_DUR = { yuck: 2.0, hot: 2.3, cold: 2.2, yum: 2.5 };
 
 const REACT_SFX = {
   yuck: [[0.05, 'yuck', 1], [0.15, 'stamp', 0.8], [0.4, 'wrong', 0.6]],
+  cold: [[0.0, 'brr', 1], [0.05, 'freeze', 0.6], [0.15, 'stamp', 0.8], [0.45, 'wrong', 0.5]],
   hot: [[0.0, 'hot', 1], [0.1, 'kettle', 0.55], [0.15, 'stamp', 0.8], [0.5, 'boing', 0.6], [1.15, 'boing', 0.6]],
   yum: [[0.0, 'yum', 1], [0.15, 'stamp', 0.8], [0.3, 'correct', 0.6], [0.45, 'sparkle', 0.6], [0.7, 'cheer', 0.55]],
 };
@@ -63,7 +64,7 @@ export function buildTimeline(ep) {
 
     const result = r.result || 'yum';
     const rs = add('react', REACT_DUR[result] ?? 2.2, { round: i, result });
-    for (const [dt, sfx, vol] of REACT_SFX[result] || []) cue(rs.start + dt, sfx, vol);
+    for (const [dt, sfx, vol] of [...(REACT_SFX[result] || []), ...(r.sfx || [])]) cue(rs.start + dt, sfx, vol);
     cue(rs.end - 0.3, 'pop', 0.5);
     rounds.push({ start, end: t });
   });

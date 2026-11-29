@@ -132,6 +132,52 @@ export function drawFace(c, n, t) {
       break;
     }
 
+    case 'cold': {
+      // brain freeze: bezorgde wenkbrauwen met rijp, grote trillende ogen, klapperende tanden
+      const jit = Math.sin(t * 55) * 1.2;
+      for (const sd of [-1, 1]) {
+        brow(c, sd * 23, -40, 17, sd * 0.45, 3.6);
+        c.fillStyle = 'rgba(235,248,255,0.95)';
+        ellipse(c, sd * 27, -44, 5, 2.5);
+        c.fillStyle = '#FFFFFF';
+        c.beginPath();
+        c.arc(sd * 22 + jit, -12, 12, 0, TAU);
+        c.fill();
+        c.lineWidth = 2.4;
+        c.strokeStyle = INK;
+        c.stroke();
+        c.fillStyle = INK;
+        c.beginPath();
+        c.arc(sd * 22 + jit, -10, 5, 0, TAU);
+        c.fill();
+      }
+      const chat = Math.abs(Math.sin(t * 38));
+      const h = 6 + chat * 7;
+      c.fillStyle = '#6E8FD8';
+      c.beginPath();
+      c.roundRect(-23, 25 - h / 2 - 3, 46, h + 6, 7);
+      c.fill();
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.roundRect(-20, 25 - h / 2, 40, h, 4);
+      c.fill();
+      c.strokeStyle = '#9AA8C0';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(-20, 25);
+      c.lineTo(20, 25);
+      for (let k = -12; k <= 12; k += 8) { c.moveTo(k, 25 - h / 2); c.lineTo(k, 25 + h / 2); }
+      c.stroke();
+      // ijspegel
+      c.fillStyle = 'rgba(200,235,255,0.95)';
+      c.beginPath();
+      c.moveTo(14, 31 + h / 2);
+      c.lineTo(22, 31 + h / 2);
+      c.lineTo(18, 46 + h / 2);
+      c.fill();
+      break;
+    }
+
     case 'hot': {
       // uitpuilende ogen met piepkleine pupillen, schreeuwende mond, tranen
       const jit = { x: Math.sin(t * 47) * 0.8, y: Math.cos(t * 41) * 0.8 };

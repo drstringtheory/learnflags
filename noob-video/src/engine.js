@@ -26,6 +26,7 @@ const PILL_Y = 300;
 
 const RESULT = {
   yuck: { face: 'yuck', emoji: 'nauseated', badge: 'cross', sound: 'BLEHHH!', color: '#8BE03A', tint: '#6CC43A' },
+  cold: { face: 'cold', emoji: 'coldface', badge: 'snowflake', sound: 'BRRRR!', color: '#8FDBFF', tint: '#7FD3FF', tintAmt: 0.8 },
   hot: { face: 'hot', emoji: 'hotface', badge: 'hotface', sound: 'AAAH!!', color: '#FF5A2A', tint: '#FF3B1F' },
   yum: { face: 'yum', emoji: 'yum', badge: 'check', sound: 'MMMM!', color: '#FFD43B', tint: null },
 };
@@ -54,7 +55,7 @@ export async function createEngine(canvas, ep, base = '.') {
   canvas.width = W;
   canvas.height = H;
 
-  const names = ['bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
+  const names = ['icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
     'star', 'cross', 'check', 'anger', 'nauseated', 'hotface', 'yum', 'drool', 'rock', 'flower',
     'point_down', 'stopwatch', 'heart_eyes'];
   const img = {};
@@ -140,13 +141,19 @@ export async function createEngine(canvas, ep, base = '.') {
     const idle = Math.sin(t * 3.2);
     n.jump = 4 + idle * 4;
 
+    // uiterlijk tijdens het bakken (k = 0..1): getallen groeien mee, grill/melt pas aan het eind
     const look = (round, k = 1) => {
       const L = ep.rounds[round].look || {};
-      return { toast: (L.toast || 0) * k, glow: L.glow && k > 0.6, steam: L.steam && k > 0.6, grill: false, melt: false };
+      const o = { toast: 0 };
+      for (const [key, v] of Object.entries(L)) {
+        if (typeof v === 'number') o[key] = v * k;
+        else if (key === 'glow' || key === 'steam') o[key] = v && k > 0.6;
+      }
+      return o;
     };
     const finalLook = (round) => {
-      const L = ep.rounds[round].look || {};
-      return { toast: L.toast || 0, glow: !!L.glow, steam: !!L.steam, grill: !!L.grill, melt: !!L.melt };
+      const r = ep.rounds[round];
+      return { toast: 0, ...(r.transformTo || r.look || {}) };
     };
 
     switch (seg.type) {
@@ -246,13 +253,22 @@ export async function createEngine(canvas, ep, base = '.') {
         const into = clamp(p / 0.12);
         const outk = clamp((p - 0.85) / 0.15);
         st.cam = { z: 1 + 0.16 * easeOut(into) * (1 - easeInOut(outk)), fx: NOOB_X + 60, fy: 850, shake: 0 };
-        if (R.tint) { n.tint = 0.55 * easeOut(into) * (1 - outk); n.tintColor = R.tint; }
+        if (R.tint) { n.tint = (R.tintAmt ?? 0.55) * easeOut(into) * (1 - outk); n.tintColor = R.tint; }
         if (seg.result === 'yuck') {
           n.shake = Math.sin(t * 34) * 0.09 * (1 - p);
           n.tilt = -0.07 * easeOut(into);
           n.armR = lerp(ARM.eat, ARM.away, easeOut(clamp(p / 0.2)));
           st.food = { pos: lerpP(POS.mouth, POS.away, easeOut(clamp(p / 0.2))), scale: 1 - easeIn(outk), look: finalLook(i), bites: 1, round: i, rot: 0.3 * easeOut(clamp(p / 0.2)) };
           st.stink = true;
+        } else if (seg.result === 'cold') {
+          n.shake = Math.sin(t * 60) * 0.05 * (1 - outk);
+          n.tilt = Math.sin(t * 47) * 0.02;
+          n.squash = 0.03 * Math.sin(t * 55);
+          n.armR = lerp(ARM.eat, ARM.away, easeOut(clamp(p / 0.2)));
+          n.armL = 0.6 + Math.sin(t * 50) * 0.05;
+          st.food = { pos: lerpP(POS.mouth, POS.away, easeOut(clamp(p / 0.2))), scale: 1 - easeIn(outk), look: finalLook(i), bites: 1, round: i };
+          st.frost = true;
+          st.blueFlash = (0.6 + 0.4 * Math.sin(t * 6)) * easeOut(clamp(p / 0.15)) * (1 - outk);
         } else if (seg.result === 'hot') {
           n.jump = Math.abs(Math.sin(p * Math.PI * 3.2)) * 100 * (1 - outk);
           n.squash = n.jump < 20 ? 0.08 : -0.05;
@@ -329,6 +345,8 @@ export async function createEngine(canvas, ep, base = '.') {
         if (s.result === 'yuck') {
           n.headSquash = 0.06 * Math.sin(t * 42) * (1 - p);
           n.headTurn = -0.35 * easeOut(clamp(p / 0.2)) * fade;
+        } else if (s.result === 'cold') {
+          n.headSquash = 0.035 * Math.sin(t * 55) * fade;
         } else if (s.result === 'hot') {
           n.headSquash = -0.14 * (0.5 + 0.5 * Math.sin(t * 14)) * fade;
         } else {
@@ -475,6 +493,57 @@ export async function createEngine(canvas, ep, base = '.') {
   }
 
   // ---------- food ----------
+  // Algemeen eten (episode.food): plaatje dat kan druipen (drip) en inzakken/smelten (sag),
+  // of na een transformatie een ander plaatje (look.image).
+  function drawGenericFood(L, t) {
+    const F = ep.food;
+    const im = img[L.image || F.image];
+    const S = 270, top = -140;
+    fc.filter = L.toast ? `sepia(${clamp(L.toast * 1.4)}) saturate(${1 + L.toast * 1.3}) brightness(${1 - L.toast * 0.32})` : 'none';
+    const drip = L.drip || 0, sag = L.sag || 0;
+    if (L.image || (!drip && !sag)) {
+      fc.drawImage(im, -135, top, S, S);
+      fc.filter = 'none';
+      return;
+    }
+    const split = F.splitY ?? 0.55;
+    const sy = split * im.height;
+    const dy = top + split * S;
+    fc.drawImage(im, 0, sy, im.width, im.height - sy, -135, dy, S, S * (1 - split));
+    const topH = S * split * (1 - 0.45 * sag);
+    const widen = 1 + 0.2 * sag;
+    fc.drawImage(im, 0, 0, im.width, sy, -135 * widen, dy - topH + 8 * sag, S * widen, topH);
+    fc.filter = 'none';
+    const n = Math.round(3 + 3 * sag);
+    for (let k = 0; k < n; k++) {
+      const x = -78 * widen + (156 * widen) * (k + 0.5) / n + (rnd(k) - 0.5) * 14;
+      const w = 15 + rnd(k + 2) * 10;
+      const len = (12 + drip * 34 + sag * 45) * (0.5 + rnd(k + 7)) + Math.sin(t * 3 + k) * 4;
+      fc.fillStyle = F.dripColor || '#F8E0A8';
+      fc.beginPath();
+      fc.roundRect(x - w / 2, dy - 14, w, len, w / 2);
+      fc.fill();
+      fc.beginPath();
+      fc.arc(x, dy - 14 + len, w * 0.68, 0, TAU);
+      fc.fill();
+      fc.fillStyle = 'rgba(255,255,255,0.55)';
+      fc.beginPath();
+      fc.roundRect(x - w * 0.3, dy - 10, w * 0.22, len * 0.7, 2);
+      fc.fill();
+    }
+    if (drip > 0.5) {
+      for (let k = 0; k < 3; k++) {
+        const ph = (t * 1.3 + k / 3) % 1;
+        fc.globalAlpha = 1 - ph;
+        fc.fillStyle = F.dripColor || '#F8E0A8';
+        fc.beginPath();
+        fc.arc(-50 + k * 50, dy + 70 + ph * 120, 8, 0, TAU);
+        fc.fill();
+      }
+      fc.globalAlpha = 1;
+    }
+  }
+
   function drawFood(f, t) {
     if (!f || f.scale <= 0.01) return;
     const L = f.look;
@@ -482,6 +551,8 @@ export async function createEngine(canvas, ep, base = '.') {
     fc.clearRect(0, 0, 440, 440);
     fc.save();
     fc.translate(220, 220);
+    if (ep.food) drawGenericFood(L, t);
+    else {
     // brood
     fc.filter = `sepia(${clamp(L.toast * 1.4)}) saturate(${1 + L.toast * 1.3}) brightness(${1 - L.toast * 0.32})`;
     fc.drawImage(img.bread, -135, -140, 270, 270);
@@ -527,6 +598,7 @@ export async function createEngine(canvas, ep, base = '.') {
       fc.drawImage(img.cheese, -82, -82, 164, 164);
       fc.restore();
       fc.filter = 'none';
+    }
     }
     if (L.glow) {
       fc.globalCompositeOperation = 'source-atop';
@@ -639,6 +711,18 @@ export async function createEngine(canvas, ep, base = '.') {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawFrost(n, t) {
+    const h = headWorld(n);
+    for (let k = 0; k < 6; k++) {
+      const a = t * 1.6 + (k / 6) * TAU;
+      drawImg(k % 2 ? 'snowflake' : 'ice', h.x + Math.cos(a) * 190, h.y - 125 + Math.sin(a) * 45, k % 2 ? 60 : 70, a, 0.95);
+    }
+    for (let k = 0; k < 10; k++) {
+      const ph = (t * 0.7 + rnd(k + 40)) % 1;
+      drawImg('snowflake', 80 + rnd(k) * 920, -40 + ph * 1500, 40 + rnd(k + 5) * 30, t + k, 0.8);
+    }
   }
 
   function drawStars(n, seg, t) {
@@ -823,6 +907,7 @@ export async function createEngine(canvas, ep, base = '.') {
     if (st.steamHead) drawSteamHead(st.noob, t);
     if (st.stink) drawStink(st.noob, t);
     if (st.stars) drawStars(st.noob, st.seg, t);
+    if (st.frost) drawFrost(st.noob, t);
     ctx.restore();
 
     // schermeffecten
@@ -830,6 +915,13 @@ export async function createEngine(canvas, ep, base = '.') {
       const g = ctx.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1100);
       g.addColorStop(0, 'rgba(255,40,0,0)');
       g.addColorStop(1, `rgba(255,40,0,${0.45 * st.redFlash})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (st.blueFlash) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1100);
+      g.addColorStop(0, 'rgba(120,200,255,0)');
+      g.addColorStop(1, `rgba(150,215,255,${0.6 * st.blueFlash})`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }

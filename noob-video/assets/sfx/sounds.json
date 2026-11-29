@@ -1,23 +1,95 @@
 {
   "_info": "Prompts voor ElevenLabs. Nieuw geluid nodig? Voeg een regel toe en draai: node scripts/gen-sfx.mjs",
-  "pop":      { "prompt": "short bubbly cartoon pop", "duration": 0.5 },
-  "whoosh":   { "prompt": "quick cartoon whoosh swipe", "duration": 0.6 },
-  "select":   { "prompt": "bright game UI select ding", "duration": 0.6 },
-  "tick":     { "prompt": "fast stopwatch ticking", "duration": 3.0 },
-  "fire":     { "prompt": "campfire crackling", "duration": 4.0 },
-  "sizzle":   { "prompt": "bread sizzling and toasting on a hot fire", "duration": 2.5 },
-  "drumroll": { "prompt": "snare drum roll building suspense, ending with a cymbal hit", "duration": 3.0 },
-  "poof":     { "prompt": "magic cartoon poof transformation with sparkles", "duration": 1.0 },
-  "bite":     { "prompt": "single crunchy bite into toast, cartoon chomp", "duration": 0.5 },
-  "chew":     { "prompt": "cartoon character chewing and munching food", "duration": 0.8 },
-  "yuck":     { "prompt": "funny cartoon character disgusted 'bleh' gagging sound", "duration": 1.3 },
-  "hot":      { "prompt": "funny cartoon character screaming 'aaah hot hot hot' with panting", "duration": 1.6 },
-  "kettle":   { "prompt": "cartoon steam whistle like a boiling kettle", "duration": 1.2 },
-  "boing":    { "prompt": "cartoon spring boing jump", "duration": 0.6 },
-  "yum":      { "prompt": "happy cartoon character saying 'mmmm' delicious, yummy", "duration": 1.5 },
-  "wrong":    { "prompt": "game show wrong answer buzzer", "duration": 0.8 },
-  "correct":  { "prompt": "game show correct answer chime, cheerful", "duration": 1.0 },
-  "sparkle":  { "prompt": "magical sparkle twinkle shimmer", "duration": 1.0 },
-  "cheer":    { "prompt": "small group of kids cheering yay", "duration": 1.8 },
-  "stamp":    { "prompt": "cartoon heavy stamp thud impact", "duration": 0.5 }
+  "pop": {
+    "prompt": "short bubbly cartoon pop",
+    "duration": 0.5
+  },
+  "whoosh": {
+    "prompt": "quick cartoon whoosh swipe",
+    "duration": 0.6
+  },
+  "select": {
+    "prompt": "bright game UI select ding",
+    "duration": 0.6
+  },
+  "tick": {
+    "prompt": "fast stopwatch ticking",
+    "duration": 3.0
+  },
+  "fire": {
+    "prompt": "campfire crackling",
+    "duration": 4.0
+  },
+  "sizzle": {
+    "prompt": "bread sizzling and toasting on a hot fire",
+    "duration": 2.5
+  },
+  "drumroll": {
+    "prompt": "snare drum roll building suspense, ending with a cymbal hit",
+    "duration": 3.0
+  },
+  "poof": {
+    "prompt": "magic cartoon poof transformation with sparkles",
+    "duration": 1.0
+  },
+  "bite": {
+    "prompt": "single crunchy bite into toast, cartoon chomp",
+    "duration": 0.5
+  },
+  "chew": {
+    "prompt": "cartoon character chewing and munching food",
+    "duration": 0.8
+  },
+  "yuck": {
+    "prompt": "funny cartoon character disgusted 'bleh' gagging sound",
+    "duration": 1.3
+  },
+  "hot": {
+    "prompt": "funny cartoon character screaming 'aaah hot hot hot' with panting",
+    "duration": 1.6
+  },
+  "kettle": {
+    "prompt": "cartoon steam whistle like a boiling kettle",
+    "duration": 1.2
+  },
+  "boing": {
+    "prompt": "cartoon spring boing jump",
+    "duration": 0.6
+  },
+  "yum": {
+    "prompt": "happy cartoon character saying 'mmmm' delicious, yummy",
+    "duration": 1.5
+  },
+  "wrong": {
+    "prompt": "game show wrong answer buzzer",
+    "duration": 0.8
+  },
+  "correct": {
+    "prompt": "game show correct answer chime, cheerful",
+    "duration": 1.0
+  },
+  "sparkle": {
+    "prompt": "magical sparkle twinkle shimmer",
+    "duration": 1.0
+  },
+  "cheer": {
+    "prompt": "small group of kids cheering yay",
+    "duration": 1.8
+  },
+  "stamp": {
+    "prompt": "cartoon heavy stamp thud impact",
+    "duration": 0.5
+  },
+  "brr": {
+    "prompt": "funny cartoon character shivering 'brrrr' with teeth chattering from the cold",
+    "duration": 1.6
+  },
+  "freeze": {
+    "prompt": "magical icy freezing crackle, ice crystals forming",
+    "duration": 1.0
+  },
+  "squish": {
+    "prompt": "wet squishy melted ice cream splat, gooey",
+    "duration": 0.8
+  }
 }

@@ -1,0 +1,24 @@
+{
+  "food": { "image": "icecream", "splitY": 0.58, "dripColor": "#F4CD8A" },
+  "rounds": [
+    {
+      "label": "3 SEC", "count": 3,
+      "look": { "drip": 0.35 },
+      "result": "cold"
+    },
+    {
+      "label": "10 SEC", "count": 10,
+      "look": { "drip": 1, "sag": 1 },
+      "result": "yuck",
+      "sfx": [[0.0, "squish", 0.8]]
+    },
+    {
+      "label": "30 SEC", "count": 30,
+      "look": { "drip": 1, "sag": 1 },
+      "transform": true,
+      "transformTo": { "image": "burger", "steam": true },
+      "bites": 3,
+      "result": "yum"
+    }
+  ]
+}
