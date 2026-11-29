@@ -21,7 +21,7 @@ const POS = {
 const ARM = { rest: 0.12, hold: -1.1, cook: -0.65, eat: -2.35, away: -1.1 };
 
 const PILL_X = [190, 540, 890];
-const PILL_Y = 405;
+const PILL_Y = 300;
 
 const RESULT = {
   yuck: { face: 'yuck', emoji: 'nauseated', badge: 'cross', color: '#8BE03A', tint: '#6CC43A' },
@@ -808,8 +808,9 @@ export async function createEngine(canvas, ep, base = '.') {
     ep.rounds.forEach((r, j) => {
       const { sc, active, done, rs } = pillState(j, t, st);
       if (sc <= 0) return;
-      let s = sc;
-      const x = PILL_X[j], y = PILL_Y;
+      const o = st.outro != null ? easeInOut(clamp((st.outro - j * 0.08) / 0.35)) : 0;
+      let s = sc * (1 + 0.12 * o);
+      const x = PILL_X[j], y = lerp(PILL_Y, 500, o);
       const w = 290, h = 118;
       const selP = active && st.seg.type === 'select' ? st.p : -1;
       if (selP >= 0) s *= 1 + 0.22 * Math.sin(clamp(selP / 0.6) * Math.PI);
@@ -841,7 +842,8 @@ export async function createEngine(canvas, ep, base = '.') {
       ctx.restore();
       if (done) {
         const dk = easeOutBack(clamp((t - (rs.end - 0.25)) / 0.3));
-        drawImg(RESULT[r.result].badge, x + 125, y - 48, 78 * dk, -0.15);
+        const bx = lerp(x + 125, x, o), by = lerp(y - 48, y + 165 + Math.sin(t * 6 + j) * 12, o);
+        drawImg(RESULT[r.result].badge, bx, by, lerp(78, 170, o) * dk, lerp(-0.15, 0, o));
       }
     });
   }
@@ -897,9 +899,11 @@ export async function createEngine(canvas, ep, base = '.') {
     const alpha = clamp(inK * 3) * (1 - out);
     const fly = easeInOut(clamp((p - 0.78) / 0.2));
     const target = { x: PILL_X[seg.round], y: PILL_Y };
-    const x = lerp(560, target.x, fly), y = lerp(650, target.y, fly);
-    drawImg(R.emoji, x, y - 135 * (1 - fly), 200 * sc * (1 - fly * 0.6), Math.sin(t * 10) * 0.1, alpha);
-    text(r.text, x, y + 20, 140, R.color, { rot: -0.1, scale: sc * (1 - fly * 0.7), alpha, lw: 22, stroke: '#1a1a2e' });
+    const x = lerp(770, target.x, fly), y = lerp(640, target.y, fly);
+    const size = 260 * sc * (1 - fly * 0.7);
+    drawImg('boom', x, y - 40 * (1 - fly), size * 1.35, t * 0.5, alpha * 0.55 * (1 - fly));
+    drawImg(R.emoji, x, y - 40 * (1 - fly), size, Math.sin(t * 10) * 0.1, alpha);
+    drawImg(R.badge === R.emoji ? 'boom' : R.badge, x + size * 0.42, y + size * 0.3, size * 0.45, -0.15, alpha * (R.badge === R.emoji ? 0 : 1));
   }
 
   function drawTransformLabel(st, t) {
@@ -921,10 +925,6 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-    const lines = ep.outro || ['WAT MOET NOOB', 'NU PROBEREN?'];
-    lines.forEach((line, j) => text(line, W / 2, 640 + j * 115, 108, j ? '#FFD93B' : '#FFFFFF', { scale: k, lw: 18, maxW: 1000 }));
-    drawImg('point_down', W / 2 + 330, 1000 + Math.abs(Math.sin(t * 6)) * -50, 170 * k, 0);
-    drawImg('point_down', W / 2 - 330, 1000 + Math.abs(Math.sin(t * 6 + 1)) * -50, 170 * k, 0);
   }
 
   // ---------- frame ----------
@@ -976,10 +976,8 @@ export async function createEngine(canvas, ep, base = '.') {
     }
 
     if (st.outro != null) drawOutro(st, t);
-    drawTitle(st, t);
     drawPills(st, t);
     drawCounter(st.counter, t);
-    drawTransformLabel(st, t);
     if (st.stamp) drawStamp(st.stamp, t);
   }
 

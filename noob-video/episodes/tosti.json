@@ -1,24 +1,35 @@
 {
-  "foodName": "WIT BROOD MET KAAS",
-  "title": "HOE LANG IN HET VUUR?",
-  "outro": ["WAT MOET NOOB", "NU PROBEREN?"],
   "rounds": [
     {
-      "label": "3 SEC", "count": 3,
-      "look": { "toast": 0.08 },
-      "result": "yuck", "text": "BLEH!"
+      "label": "3 SEC",
+      "count": 3,
+      "look": {
+        "toast": 0.08
+      },
+      "result": "yuck"
     },
     {
-      "label": "10 SEC", "count": 10,
-      "look": { "toast": 0.3, "glow": true, "steam": true },
-      "result": "hot", "text": "HEET!!"
+      "label": "10 SEC",
+      "count": 10,
+      "look": {
+        "toast": 0.3,
+        "glow": true,
+        "steam": true
+      },
+      "result": "hot"
     },
     {
-      "label": "30 SEC", "count": 30,
-      "look": { "toast": 0.45, "grill": true, "melt": true, "steam": true },
-      "transform": true, "transformLabel": "TOSTI!",
+      "label": "30 SEC",
+      "count": 30,
+      "look": {
+        "toast": 0.45,
+        "grill": true,
+        "melt": true,
+        "steam": true
+      },
+      "transform": true,
       "bites": 3,
-      "result": "yum", "text": "MMMM!"
+      "result": "yum"
     }
   ]
 }
