@@ -22,6 +22,7 @@ Kopieer `episodes/tosti.json` naar bijvoorbeeld `episodes/kaas.json` en pas aan:
 |---|---|
 | `scene` | (optioneel) achtergrond: standaard grasveld, of `"beach"` (strand met strandbar) |
 | `food` | (optioneel) ander eten: `image`, `splitY` (waar het smeltende deel ophoudt), `dripColor` |
+| `hook` | (optioneel) `false` = geen teaser aan het begin. Standaard start de video met de climax (1,3 s) en spoelt dan terug, zodat kijkers niet wegswipen |
 | `rounds[].label`, `count` | wat er in het blokje staat en tot hoeveel de teller loopt |
 | `rounds[].look` | hoe het eten eruit ziet na het vuur: `toast` (0–1, bruiner), `glow` (gloeit rood), `steam`, `grill` (grillstrepen), `melt` (gesmolten kaas), `drip` en `sag` (0–1, druipen en inzakken) |
 | `rounds[].transform` | `true` = *poef*-verandering aan het eind; met `transformTo` (bijv. `{ "image": "burger" }`) wordt het iets anders |

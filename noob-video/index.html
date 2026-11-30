@@ -72,7 +72,7 @@ if (!renderMode) {
       src.connect(g).connect(ac.destination);
       const when = Math.max(0, c.t - from);
       const into = Math.max(0, from - c.t);
-      src.start(ac.currentTime + when, c.loop ? into % b.duration : into);
+      src.start(ac.currentTime + when, c.loop ? into % b.duration : into + (c.offset || 0));
       if (c.dur) src.stop(ac.currentTime + when + c.dur - into);
       nodes.push(src);
     }

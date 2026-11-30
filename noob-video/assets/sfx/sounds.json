@@ -91,5 +91,13 @@
   "squish": {
     "prompt": "wet squishy melted ice cream splat, gooey",
     "duration": 0.8
+  },
+  "rewind": {
+    "prompt": "fast VHS tape rewind sound effect, cartoon rewind scrub",
+    "duration": 0.7
+  },
+  "impact": {
+    "prompt": "punchy cinematic boom impact hit, short",
+    "duration": 0.6
   }
 }

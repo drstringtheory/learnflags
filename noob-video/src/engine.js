@@ -55,7 +55,7 @@ export async function createEngine(canvas, ep, base = '.') {
   canvas.width = W;
   canvas.height = H;
 
-  const names = ['palm', 'parasol', 'cocktail', 'coconut', 'shell', 'crab', 'pineapple', 'sun', 'icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
+  const names = ['rewind', 'palm', 'parasol', 'cocktail', 'coconut', 'shell', 'crab', 'pineapple', 'sun', 'icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
     'star', 'cross', 'check', 'anger', 'nauseated', 'hotface', 'yum', 'drool', 'rock', 'flower',
     'point_down', 'stopwatch', 'heart_eyes'];
   const img = {};
@@ -67,6 +67,9 @@ export async function createEngine(canvas, ep, base = '.') {
   })));
   const font = new FontFace('Lilita', `url(${base}/assets/fonts/LilitaOne.woff2)`);
   document.fonts.add(await font.load());
+  for (const [file, weight] of [['Fredoka-Bold', '700'], ['Fredoka-SemiBold', '600']]) {
+    document.fonts.add(await new FontFace('Fredoka', `url(${base}/assets/fonts/${file}.woff2)`, { weight }).load());
+  }
 
   const tl = buildTimeline(ep);
   const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250, groundColor: ep.scene === 'beach' ? 0xd8b779 : 0x5c8a3c });
@@ -929,8 +932,118 @@ export async function createEngine(canvas, ep, base = '.') {
     const sc = t < appear ? 0 : easeOutBack(clamp((t - appear) / 0.3));
     const rs = tl.rounds[j];
     const active = s.round === j;
-    const done = t > rs.end - 0.25;
+    const done = !teaserMode && t > rs.end - 0.25;
     return { sc, active, done, rs };
+  }
+
+  // ---------- moderne UI: matglas-pillen ----------
+  function glass(x, y, w, h, r, tint = 'rgba(18,24,48,0.42)') {
+    // wazige achtergrond (frosted glass) binnen de vorm, in schermcoördinaten
+    ctx.save();
+    rrect(ctx, x, y, w, h, r);
+    ctx.clip();
+    const m = 30;
+    ctx.filter = 'blur(12px)';
+    ctx.drawImage(canvas, x - m, y - m, w + 2 * m, h + 2 * m, x - m, y - m, w + 2 * m, h + 2 * m);
+    ctx.filter = 'none';
+    ctx.fillStyle = tint;
+    ctx.fillRect(x, y, w, h);
+    const hl = ctx.createLinearGradient(0, y, 0, y + h);
+    hl.addColorStop(0, 'rgba(255,255,255,0.22)');
+    hl.addColorStop(0.5, 'rgba(255,255,255,0.02)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    rrect(ctx, x, y, w, h, r);
+    ctx.stroke();
+  }
+
+  function ftext(str, x, y, size, opts = {}) {
+    const { weight = 700, fill = '#fff', align = 'left', alpha = 1, shadow = true } = opts;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.font = `${weight} ${size}px Fredoka`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'alphabetic';
+    if (shadow) {
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+    }
+    ctx.fillStyle = fill;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+    ctx.font = `${weight} ${size}px Fredoka`;
+    return ctx.measureText(str).width;
+  }
+
+  const splitLabel = (label) => {
+    const m = String(label).match(/^(\S+)\s*(.*)$/);
+    return m ? [m[1], m[2]] : [label, ''];
+  };
+
+  function drawPill(r, j, x, y, s, { active, done, progress, alpha = 1 }, t) {
+    const w = 300 * s, h = 112 * s, rad = h / 2;
+    const x0 = x - w / 2, y0 = y - h / 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (active) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,110,80,0.85)';
+      ctx.shadowBlur = 45;
+      const g = ctx.createLinearGradient(x0, y0, x0 + w, y0 + h);
+      g.addColorStop(0, '#FFB347');
+      g.addColorStop(1, '#FF5E7E');
+      ctx.fillStyle = g;
+      rrect(ctx, x0, y0, w, h, rad);
+      ctx.fill();
+      ctx.restore();
+      const hl = ctx.createLinearGradient(0, y0, 0, y0 + h);
+      hl.addColorStop(0, 'rgba(255,255,255,0.35)');
+      hl.addColorStop(0.55, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
+      rrect(ctx, x0, y0, w, h, rad);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.stroke();
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.25)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = 'rgba(18,24,48,0.01)';
+      rrect(ctx, x0, y0, w, h, rad);
+      ctx.fill();
+      ctx.restore();
+      glass(x0, y0, w, h, rad);
+    }
+    // icoon-cirkel
+    const cx = x0 + 58 * s, cr = 40 * s;
+    ctx.fillStyle = active ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(cx, y, cr, 0, TAU);
+    ctx.fill();
+    const icon = done ? RESULT[r.result].badge : 'fire';
+    drawImg(icon, cx, y - 2 * s, (done ? 56 : 52) * s * (active ? 1 + 0.06 * Math.sin(t * 10) : 1));
+    // getal + eenheid
+    const [num, unit] = splitLabel(r.label);
+    const tx = x0 + 112 * s;
+    const nw = ftext(num, tx, y + 23 * s, 66 * s);
+    if (unit) ftext(unit, tx + nw + 8 * s, y + 21 * s, 30 * s, { weight: 600, alpha: 0.85 });
+    // voortgangsbalk tijdens het bakken
+    if (active && progress != null) {
+      const bw = w - 130 * s, bx = x0 + 112 * s, by = y0 + h - 18 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      rrect(ctx, bx, by, bw, 7 * s, 4 * s);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      rrect(ctx, bx, by, bw * clamp(progress), 7 * s, 4 * s);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawPills(st, t) {
@@ -938,41 +1051,15 @@ export async function createEngine(canvas, ep, base = '.') {
       const { sc, active, done, rs } = pillState(j, t, st);
       if (sc <= 0) return;
       const o = st.outro != null ? easeInOut(clamp((st.outro - j * 0.08) / 0.35)) : 0;
-      let s = sc * (1 + 0.12 * o);
+      let s = sc * (1 + 0.1 * o);
       const x = PILL_X[j], y = lerp(PILL_Y, 500, o);
-      const w = 290, h = 118;
       const selP = active && st.seg.type === 'select' ? st.p : -1;
-      if (selP >= 0) s *= 1 + 0.22 * Math.sin(clamp(selP / 0.6) * Math.PI);
-      else if (active) s *= 1.08 + 0.03 * Math.sin(t * 8);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      if (active) {
-        ctx.shadowColor = 'rgba(255,140,0,0.9)';
-        ctx.shadowBlur = 40;
-      }
-      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-      if (active) { g.addColorStop(0, '#FFB33B'); g.addColorStop(1, '#FF6B1A'); }
-      else if (done) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#E3E8F0'); }
-      else { g.addColorStop(0, 'rgba(255,255,255,0.92)'); g.addColorStop(1, 'rgba(220,230,245,0.92)'); }
-      rrect(ctx, -w / 2, -h / 2, w, h, 36);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = active ? '#FFF3D6' : '#1a1a2e';
-      ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      drawImg('fire', -98, -4, 62, 0, active ? 1 : 0.85);
-      text(r.label, 22, 4, 64, active ? '#FFFFFF' : '#FF6B1A', { lw: 10, maxW: 190 });
-      ctx.restore();
-      if (done) {
-        const dk = easeOutBack(clamp((t - (rs.end - 0.25)) / 0.3));
-        const bx = lerp(x + 125, x, o), by = lerp(y - 48, y + 165 + Math.sin(t * 6 + j) * 12, o);
-        drawImg(RESULT[r.result].badge, bx, by, lerp(78, 170, o) * dk, lerp(-0.15, 0, o));
+      if (selP >= 0) s *= 1 + 0.14 * Math.sin(clamp(selP / 0.6) * Math.PI);
+      else if (active) s *= 1.06 + 0.02 * Math.sin(t * 8);
+      const progress = active && st.counter ? st.counter.k : null;
+      drawPill(r, j, x, y, s, { active, done, progress }, t);
+      if (done && o > 0) {
+        drawImg(RESULT[r.result].badge, x, y + 170 + Math.sin(t * 6 + j) * 12, 170 * o, 0);
       }
     });
   }
@@ -987,34 +1074,42 @@ export async function createEngine(canvas, ep, base = '.') {
 
   function drawCounter(c, t) {
     if (!c || c.alpha <= 0) return;
-    const x = FIRE_X - 30, y = 830;
+    const x = FIRE_X - 40, y = 830;
     const tick = c.k * c.r.count - c.value;
-    const pop = c.value > 0 && c.value < c.r.count ? 1 + 0.12 * (1 - clamp(tick * 3)) : 1 + (c.k >= 1 ? 0.08 * Math.sin(t * 14) : 0);
+    const pop = c.value > 0 && c.value < c.r.count ? 1 + 0.08 * (1 - clamp(tick * 3)) : 1 + (c.k >= 1 ? 0.05 * Math.sin(t * 14) : 0);
+    const unit = c.r.label.split(/\s+/)[1] || 'SEC';
+    ctx.font = '700 112px Fredoka';
+    const numW = ctx.measureText(String(c.value)).width;
+    ctx.font = '600 34px Fredoka';
+    const unitW = ctx.measureText(unit).width;
+    const w = (146 + numW + 8 + unitW + 36) * pop, h = 180 * pop, x0 = x - w / 2, y0 = y - h / 2;
     ctx.save();
     ctx.globalAlpha = c.alpha;
-    ctx.translate(x, y);
-    ctx.scale(pop, pop);
-    rrect(ctx, -170, -95, 340, 190, 48);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = '#FF6B1A';
-    ctx.stroke();
-    // voortgangsbalk
-    rrect(ctx, -130, 55, 260, 18, 9);
-    ctx.fillStyle = '#FFE0C2';
-    ctx.fill();
-    rrect(ctx, -130, 55, 260 * clamp(c.k), 18, 9);
-    ctx.fillStyle = '#FF6B1A';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = 'rgba(18,24,48,0.01)';
+    rrect(ctx, x0, y0, w, h, 46 * pop);
     ctx.fill();
     ctx.restore();
-    ctx.save();
-    ctx.globalAlpha = c.alpha;
-    ctx.translate(x, y);
-    ctx.scale(pop, pop);
-    drawImg('stopwatch', -112, -18, 105, Math.sin(t * 20) * 0.08);
-    text(String(c.value), 30, -22, 110, '#FF6B1A', { stroke: '#1a1a2e', lw: 12 });
-    text('SEC', 120, 8, 40, '#1a1a2e', { stroke: '#fff', lw: 6 });
+    glass(x0, y0, w, h, 46 * pop, 'rgba(18,24,48,0.5)');
+    drawImg('stopwatch', x0 + 72 * pop, y - 14 * pop, 96 * pop, Math.sin(t * 20) * 0.08);
+    const g = ctx.createLinearGradient(0, y0 + 20, 0, y0 + 130 * pop);
+    g.addColorStop(0, '#FFE08A');
+    g.addColorStop(1, '#FF6A5A');
+    const nw = ftext(String(c.value), x0 + 138 * pop, y + 28 * pop, 112 * pop, { fill: g });
+    ftext(unit, x0 + 146 * pop + nw, y + 24 * pop, 34 * pop, { weight: 600, alpha: 0.85 });
+    const bx = x0 + 34 * pop, by = y0 + h - 34 * pop, bw = w - 68 * pop;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    rrect(ctx, bx, by, bw, 13 * pop, 7 * pop);
+    ctx.fill();
+    const pg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    pg.addColorStop(0, '#FFB347');
+    pg.addColorStop(1, '#FF5E7E');
+    ctx.fillStyle = pg;
+    rrect(ctx, bx, by, Math.max(13 * pop, bw * clamp(c.k)), 13 * pop, 7 * pop);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -1060,7 +1155,9 @@ export async function createEngine(canvas, ep, base = '.') {
   }
 
   // ---------- frame ----------
-  function render(t) {
+  let teaserMode = false;
+  function renderStory(t, teaser = false) {
+    teaserMode = teaser;
     t = clamp(t, 0, tl.duration - 1e-4);
     const st = stateAt(t);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1121,5 +1218,65 @@ export async function createEngine(canvas, ep, base = '.') {
     if (st.stamp) drawStamp(st.stamp, t);
   }
 
-  return { duration: tl.duration, cues: tl.cues, timeline: tl, render, canvas };
+  // ---------- hook: begin met de climax, spoel dan terug ----------
+  const poofSeg = tl.segs.find((s) => s.type === 'poof');
+  const reacts = tl.segs.filter((s) => s.type === 'react');
+  const hookOn = ep.hook !== false && (poofSeg || reacts.length);
+  const TEASE_FROM = poofSeg ? poofSeg.start - 0.3 : (reacts.at(-1)?.start ?? 0) - 0.1;
+  const TEASE_LEN = 1.3, RW_LEN = 0.5, SKIP_TO = 1.2;
+  const OFFSET = hookOn ? TEASE_LEN + RW_LEN - SKIP_TO : 0;
+  const duration = +(tl.duration + OFFSET).toFixed(3);
+
+  function storyTime(v) {
+    if (!hookOn) return { t: v };
+    if (v < TEASE_LEN) return { t: TEASE_FROM + v, teaser: true };
+    if (v < TEASE_LEN + RW_LEN) {
+      const k = (v - TEASE_LEN) / RW_LEN;
+      return { t: lerp(TEASE_FROM + TEASE_LEN, SKIP_TO, easeInOut(k)), rewind: k, teaser: true };
+    }
+    return { t: v - OFFSET };
+  }
+
+  const isBg = (c) => c.t === 0 && (c.sfx === 'music' || c.loop);
+  const cues = !hookOn ? tl.cues : [
+    ...tl.cues.filter(isBg).map((c) => ({ ...c, dur: duration })),
+    { t: 0, sfx: 'impact', vol: 0.9 },
+    // geluiden die in het teaser-stukje vallen (ook die er al middenin zitten)
+    ...tl.cues.filter((c) => !isBg(c)).flatMap((c) => {
+      const end = c.t + (c.dur ?? 3);
+      const a = Math.max(c.t, TEASE_FROM), b = Math.min(end, TEASE_FROM + TEASE_LEN);
+      if (b <= a) return [];
+      return [{ ...c, t: +(a - TEASE_FROM).toFixed(3), offset: +(a - c.t).toFixed(3), dur: +(b - a).toFixed(3), fadeOut: 0.12 }];
+    }),
+    { t: TEASE_LEN - 0.05, sfx: 'rewind', vol: 0.9 },
+    ...tl.cues.filter((c) => !isBg(c) && c.t >= SKIP_TO).map((c) => ({ ...c, t: +(c.t + OFFSET).toFixed(3) })),
+  ];
+
+  function drawRewind(k, v) {
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(canvas, 14, 0);
+    ctx.drawImage(canvas, -10, 4);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(30,10,60,0.28)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    for (let y = 0; y < H; y += 7) ctx.fillRect(0, y, W, 2);
+    const f = Math.floor(v * 30);
+    for (let i = 0; i < 4; i++) {
+      const by = rnd(f * 7 + i) * H, bh = 14 + rnd(f * 3 + i) * 50;
+      ctx.fillStyle = `rgba(255,255,255,${0.12 + rnd(f + i) * 0.2})`;
+      ctx.fillRect(0, by, W, bh);
+    }
+    drawImg('rewind', W / 2, H / 2 - 180, 280 * (1 + 0.08 * Math.sin(v * 40)), 0, Math.min(1, k * 6, (1 - k) * 6));
+  }
+
+  function render(v) {
+    const m = storyTime(clamp(v, 0, duration - 1e-4));
+    renderStory(m.t, !!m.teaser);
+    if (m.rewind != null) drawRewind(m.rewind, v);
+  }
+
+  return { duration, cues, timeline: tl, render, canvas };
 }

@@ -73,7 +73,8 @@ if (stills) {
     inputs.push('-i', file);
     const idx = inputs.filter((a) => a === '-i').length - 1;
     let f = `[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo`;
-    if (c.dur) f += `,atrim=0:${c.dur.toFixed(3)}`;
+    const off = c.offset || 0;
+    if (c.dur || off) f += `,atrim=start=${off.toFixed(3)}${c.dur ? `:end=${(off + c.dur).toFixed(3)}` : ''},asetpts=PTS-STARTPTS`;
     if (c.dur && c.fadeOut) f += `,afade=t=out:st=${Math.max(0, c.dur - c.fadeOut).toFixed(3)}:d=${c.fadeOut}`;
     f += `,volume=${c.vol},adelay=${Math.round(c.t * 1000)}:all=1[a${k}]`;
     filters.push(f);
