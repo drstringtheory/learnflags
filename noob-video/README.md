@@ -20,14 +20,18 @@ Kopieer `episodes/tosti.json` naar bijvoorbeeld `episodes/kaas.json` en pas aan:
 
 | veld | betekenis |
 |---|---|
-| `scene` | (optioneel) achtergrond: standaard grasveld, of `"beach"` (strand met strandbar) |
+| `scene` | (optioneel) achtergrond: standaard grasveld, `"beach"` (strand met strandbar) of `"kitchen"` (keuken) |
+| `heat` | (optioneel) `"microwave"` = magnetron op het aanrecht in plaats van kampvuur |
+| `biteSfx` | (optioneel) ander hapgeluid, bijv. `"eggbite"` |
 | `food` | (optioneel) ander eten: `image`, `splitY` (waar het smeltende deel ophoudt), `dripColor` |
 | `hook` | (optioneel) `false` = geen teaser aan het begin. Standaard start de video met de climax (1,3 s) en spoelt dan terug, zodat kijkers niet wegswipen |
 | `rounds[].label`, `count` | wat er in het blokje staat en tot hoeveel de teller loopt |
 | `rounds[].look` | hoe het eten eruit ziet na het vuur: `toast` (0–1, bruiner), `glow` (gloeit rood), `steam`, `grill` (grillstrepen), `melt` (gesmolten kaas), `drip` en `sag` (0–1, druipen en inzakken) |
 | `rounds[].transform` | `true` = *poef*-verandering aan het eind; met `transformTo` (bijv. `{ "image": "burger" }`) wordt het iets anders |
+| `rounds[].explode` | `true` = het eten ontploft aan het eind (geen hap, reactie `boom`) |
+| `rounds[].wobble` | (magnetron) hoe hard het eten trilt, 0–1 |
 | `rounds[].bites` | aantal happen (bij meer dan 1 is het eten na de laatste hap op) |
-| `rounds[].result` | `cold` (brain freeze), `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
+| `rounds[].result` | `cold` (brain freeze), `boom` (ontploft, roetgezicht), `yuck` (vies), `hot` (te heet) of `yum` (lekker) – bepaalt gezicht, effecten en geluid |
 | `rounds[].sound` | (optioneel) eigen klank bij de reactie, bijv. `"BWEEK!"` (standaard BLEHHH!, AAAH!!, MMMM!) |
 | `rounds[].cookTime` | (optioneel) hoe lang die ronde in beeld duurt, in seconden |
 

@@ -26,6 +26,7 @@ const PILL_Y = 300;
 
 const RESULT = {
   yuck: { face: 'yuck', emoji: 'nauseated', badge: 'cross', sound: 'BLEHHH!', color: '#8BE03A', tint: '#6CC43A' },
+  boom: { face: 'boom', emoji: 'boom', badge: 'boom', sound: 'KABOOM!', color: '#FFB020', tint: '#3A3A3A', tintAmt: 0.5 },
   cold: { face: 'cold', emoji: 'coldface', badge: 'snowflake', sound: 'BRRRR!', color: '#8FDBFF', tint: '#7FD3FF', tintAmt: 0.8 },
   hot: { face: 'hot', emoji: 'hotface', badge: 'hotface', sound: 'AAAH!!', color: '#FF5A2A', tint: '#FF3B1F' },
   yum: { face: 'yum', emoji: 'yum', badge: 'check', sound: 'MMMM!', color: '#FFD43B', tint: null },
@@ -55,7 +56,7 @@ export async function createEngine(canvas, ep, base = '.') {
   canvas.width = W;
   canvas.height = H;
 
-  const names = ['rewind', 'palm', 'parasol', 'cocktail', 'coconut', 'shell', 'crab', 'pineapple', 'sun', 'icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
+  const names = ['egg', 'friedegg', 'timer', 'dizzy', 'plant', 'salt', 'banana', 'rewind', 'palm', 'parasol', 'cocktail', 'coconut', 'shell', 'crab', 'pineapple', 'sun', 'icecream', 'burger', 'coldface', 'snowflake', 'ice', 'droplet', 'bread', 'cheese', 'fire', 'log', 'tree', 'cloud', 'dash', 'sweat', 'boom', 'sparkles',
     'star', 'cross', 'check', 'anger', 'nauseated', 'hotface', 'yum', 'drool', 'rock', 'flower',
     'point_down', 'stopwatch', 'heart_eyes'];
   const img = {};
@@ -72,7 +73,12 @@ export async function createEngine(canvas, ep, base = '.') {
   }
 
   const tl = buildTimeline(ep);
-  const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250, groundColor: ep.scene === 'beach' ? 0xd8b779 : 0x5c8a3c });
+  const noob3d = createNoob3D({ W, top: 0, height: 1640, x: NOOB_X, ground: GROUND, scale: NOOB_S, fireX: FIRE_X, fireY: 1250, groundColor: ep.scene === 'beach' ? 0xd8b779 : ep.scene === 'kitchen' ? 0xe0cba5 : 0x5c8a3c });
+  const MW = ep.heat === 'microwave';
+  const MWX = 640, MWY = 1040, MWW = 410, MWH = 262; // magnetron op het aanrecht
+  if (MW) POS.fire = { x: 774, y: 1182 };
+  const FS = ep.food?.scale ?? 1;
+  const explodeSeg = tl.segs.find((s) => s.type === 'explode');
   const off = document.createElement('canvas');
   off.width = off.height = 440;
   const fc = off.getContext('2d');
@@ -182,23 +188,53 @@ export async function createEngine(canvas, ep, base = '.') {
         break;
       }
       case 'toFire': {
-        const k = easeInOut(p);
+        const k = MW ? easeInOut(clamp((p - 0.1) / 0.7)) : easeInOut(p);
         n.face = 'curious';
         n.armR = lerp(ARM.hold, ARM.cook, k);
-        st.food = { pos: lerpP(POS.hold, POS.fire, k), scale: 1, look: look(i, 0), bites: 0, round: i };
+        st.food = { pos: lerpP(POS.hold, POS.fire, k), scale: 1, look: look(i, 0), bites: 0, round: i, attached: !MW || p < 0.85 };
+        if (MW && p >= 0.85) n.armR = lerp(ARM.cook, ARM.rest, easeInOut((p - 0.85) / 0.15));
         st.inFire = k;
+        if (MW) st.door = p < 0.15 ? easeOut(p / 0.15) : p > 0.82 ? 1 - easeInOut((p - 0.82) / 0.18) : 1;
         break;
       }
       case 'cook': {
         const k = r.transform ? Math.pow(p, 1.7) : p;
         n.face = r.transform && p > 0.5 ? 'wow' : 'curious';
         n.armR = ARM.cook + Math.sin(t * 40) * 0.015;
-        const j = { x: Math.sin(t * 31) * 3, y: Math.cos(t * 27) * 3 };
-        st.food = { pos: { x: POS.fire.x + j.x, y: POS.fire.y + j.y }, scale: 1, look: look(i, k), bites: 0, round: i };
+        let amp = 3, pulse = 1;
+        if (MW) {
+          amp = (r.wobble || 0) * 9 * k + (r.explode ? 16 * k * k : 0);
+          pulse = r.explode ? 1 + 0.18 * k * k * (0.5 + 0.5 * Math.sin(t * 32)) : 1;
+          n.armR = ARM.rest + Math.sin(t * 3) * 0.05;
+          n.armL = ARM.rest;
+          st.mwOn = 1;
+          st.mwShake = r.explode ? 7 * k * k : (r.wobble || 0) * 2 * k;
+          if (r.explode && p > 0.55) n.face = 'wow';
+        }
+        const j = { x: Math.sin(t * 31) * amp, y: Math.cos(t * 27) * amp };
+        st.food = { pos: { x: POS.fire.x + j.x, y: POS.fire.y + j.y }, scale: pulse, look: look(i, k), bites: 0, round: i, attached: !MW, rot: MW ? Math.sin(t * 2) * 0.2 : 0 };
         st.inFire = 1;
+        if (MW && r.explode) st.cam = { z: 1 + 0.12 * easeInOut(p), fx: 800, fy: 1080, shake: p > 0.6 ? (p - 0.6) * 12 : 0 };
         st.fireBoost = 1 + (r.transform ? 0.45 * p : 0.12);
         st.counter = { value: Math.min(r.count, Math.floor(k * r.count + 0.0001)), k, r, alpha: clamp(p / 0.1) };
         if (r.transform) st.cam = { z: 1 + 0.12 * easeInOut(p), fx: FIRE_X - 60, fy: 1050, shake: p > 0.6 ? (p - 0.6) * 10 : 0 };
+        break;
+      }
+      case 'explode': {
+        n.face = p < 0.1 ? 'wow' : 'boom';
+        n.tint = 0.5 * easeOut(clamp((p - 0.1) / 0.3));
+        n.tintColor = '#3A3A3A';
+        n.tilt = -0.12 * Math.sin(clamp(p / 0.5) * Math.PI);
+        n.jump = 40 * Math.sin(clamp(p / 0.4) * Math.PI);
+        n.armR = ARM.rest - 0.6 * Math.sin(clamp(p / 0.5) * Math.PI);
+        n.armL = 0.6 * Math.sin(clamp(p / 0.5) * Math.PI);
+        if (p < 0.12) st.food = { pos: POS.fire, scale: 1.25 + p * 3, look: look(i, 1), bites: 0, round: i, attached: false };
+        st.mwOn = p < 0.12 ? 1 : 0;
+        st.mwShake = 14 * (1 - p);
+        st.door = easeOutBack(clamp((p - 0.08) / 0.25)) * 0.95;
+        st.counter = { value: r.count, k: 1, r, alpha: 1 - clamp((p - 0.6) / 0.4) };
+        st.cam = { z: 1.12 - 0.08 * p, fx: 700, fy: 1050, shake: 22 * (1 - p) };
+        st.boomFx = p;
         break;
       }
       case 'poof': {
@@ -212,12 +248,14 @@ export async function createEngine(canvas, ep, base = '.') {
         break;
       }
       case 'toMouth': {
-        const k = easeInOut(p);
+        const k = MW ? easeInOut(clamp((p - 0.15) / 0.85)) : easeInOut(p);
+        if (MW) st.door = p < 0.2 ? easeOut(p / 0.2) : p > 0.65 ? 1 - easeInOut((p - 0.65) / 0.35) : 1;
         n.face = 'open';
         n.mouth = k;
         n.armR = lerp(ARM.cook, ARM.eat, k);
         const L = r.transform ? finalLook(i) : finalLook(i);
         st.food = { pos: lerpP(POS.fire, { x: POS.mouth.x + 30, y: POS.mouth.y }, k), scale: 1, look: L, bites: 0, round: i };
+        if (MW && p < 0.15) n.armR = lerp(ARM.rest, ARM.cook, p / 0.15);
         st.inFire = 1 - k;
         st.counter = { value: r.count, k: 1, r, alpha: 1 - p };
         if (r.transform) st.cam = { z: lerp(1.06, 1, k), fx: FIRE_X - 60, fy: 1050, shake: 0 };
@@ -263,6 +301,13 @@ export async function createEngine(canvas, ep, base = '.') {
           n.armR = lerp(ARM.eat, ARM.away, easeOut(clamp(p / 0.2)));
           st.food = { pos: lerpP(POS.mouth, POS.away, easeOut(clamp(p / 0.2))), scale: 1 - easeIn(outk), look: finalLook(i), bites: 1, round: i, rot: 0.3 * easeOut(clamp(p / 0.2)) };
           st.stink = true;
+        } else if (seg.result === 'boom') {
+          n.tilt = -0.05 + Math.sin(t * 3) * 0.05;
+          n.shake = Math.sin(t * 4) * 0.08;
+          n.armR = ARM.rest + Math.sin(t * 3) * 0.1;
+          n.armL = ARM.rest - Math.sin(t * 3) * 0.1;
+          st.dizzy = true;
+          st.door = 0.95 + Math.sin(t * 6) * 0.03;
         } else if (seg.result === 'cold') {
           n.shake = Math.sin(t * 60) * 0.05 * (1 - outk);
           n.tilt = Math.sin(t * 47) * 0.02;
@@ -302,6 +347,9 @@ export async function createEngine(canvas, ep, base = '.') {
         break;
       }
     }
+    if (explodeSeg && t > explodeSeg.start + 0.08) st.splat = clamp((t - explodeSeg.start - 0.08) / 0.15);
+    if (MW && st.door == null) st.door = st.seg.type === 'react' && explodeSeg && st.seg.round === explodeSeg.round ? 0.95 : 0;
+    if (MW && explodeSeg && t > explodeSeg.end) st.door = Math.max(st.door, 0.95);
     expressive(st);
     return st;
   }
@@ -348,6 +396,8 @@ export async function createEngine(canvas, ep, base = '.') {
         if (s.result === 'yuck') {
           n.headSquash = 0.06 * Math.sin(t * 42) * (1 - p);
           n.headTurn = -0.35 * easeOut(clamp(p / 0.2)) * fade;
+        } else if (s.result === 'boom') {
+          n.headTurn = Math.sin(t * 4) * 0.18 * fade;
         } else if (s.result === 'cold') {
           n.headSquash = 0.035 * Math.sin(t * 55) * fade;
         } else if (s.result === 'hot') {
@@ -545,8 +595,277 @@ export async function createEngine(canvas, ep, base = '.') {
     }
   }
 
+  // ---------- keuken ----------
+  const COUNTER = 1300;
+  function drawKitchen(t) {
+    // muur met tegels
+    ctx.fillStyle = '#E6F3EF';
+    ctx.fillRect(-200, -200, W + 400, COUNTER + 200);
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 4;
+    for (let y = 720; y < COUNTER; y += 80) { ctx.beginPath(); ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); ctx.stroke(); }
+    for (let r = 0; r * 80 + 720 < COUNTER; r++) {
+      for (let x = (r % 2) * 40 - 200; x < W + 200; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 720 + r * 80); ctx.lineTo(x, 800 + r * 80); ctx.stroke();
+      }
+    }
+    // bovenkastjes
+    const cg = ctx.createLinearGradient(0, 400, 0, 720);
+    cg.addColorStop(0, '#D9A066');
+    cg.addColorStop(1, '#B97A42');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-200, 400, W + 400, 300);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(-200, 700, W + 400, 22);
+    for (let k = 0; k < 4; k++) {
+      const x = 20 + k * 265;
+      ctx.strokeStyle = 'rgba(90,50,20,0.45)';
+      ctx.lineWidth = 5;
+      rrect(ctx, x, 430, 240, 245, 14);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      rrect(ctx, x + 18, 448, 204, 209, 10);
+      ctx.fill();
+      ctx.fillStyle = '#E8E8EE';
+      rrect(ctx, k % 2 ? x + 20 : x + 205, 600, 14, 60, 7);
+      ctx.fill();
+    }
+    // lampjes onder de kastjes
+    const lg = ctx.createLinearGradient(0, 722, 0, 900);
+    lg.addColorStop(0, 'rgba(255,240,200,0.55)');
+    lg.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-200, 722, W + 400, 180);
+    // aanrecht
+    const top = ctx.createLinearGradient(0, COUNTER - 12, 0, COUNTER + 30);
+    top.addColorStop(0, '#FFFFFF');
+    top.addColorStop(1, '#D9DDE3');
+    ctx.fillStyle = top;
+    ctx.fillRect(-200, COUNTER - 12, W + 400, 42);
+    const fg = ctx.createLinearGradient(0, COUNTER + 30, 0, GROUND);
+    fg.addColorStop(0, '#C98B4A');
+    fg.addColorStop(1, '#A86B35');
+    ctx.fillStyle = fg;
+    ctx.fillRect(-200, COUNTER + 30, W + 400, GROUND - COUNTER - 30);
+    for (let k = 0; k < 5; k++) {
+      ctx.strokeStyle = 'rgba(90,50,20,0.4)';
+      ctx.lineWidth = 4;
+      rrect(ctx, -40 + k * 240, COUNTER + 45, 220, GROUND - COUNTER - 60, 10);
+      ctx.stroke();
+      ctx.fillStyle = '#E8E8EE';
+      rrect(ctx, 60 + k * 240, COUNTER + 60, 40, 10, 5);
+      ctx.fill();
+    }
+    // tegelvloer
+    for (let r = 0; r < 8; r++) {
+      const y0 = GROUND + r * 60;
+      for (let c = -2; c < 14; c++) {
+        ctx.fillStyle = (r + c) % 2 ? '#F3E6CF' : '#DCC7A2';
+        ctx.fillRect(c * 90, y0, 90, 60);
+      }
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillRect(-200, GROUND, W + 400, 10);
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(NOOB_X, GROUND + 8, 190, 34, 0, 0, TAU);
+    ctx.fill();
+    // spulletjes op het aanrecht
+    drawImg('plant', 110, COUNTER - 70, 150);
+    drawImg('salt', 230, COUNTER - 40, 80);
+    drawImg('banana', 520, COUNTER - 30, 90, -0.2);
+  }
+
+  function drawMicrowaveBack(st, t) {
+    const sh = st.mwShake || 0;
+    const ox = Math.sin(t * 61) * sh, oy = Math.cos(t * 53) * sh * 0.5;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(MWX + MWW / 2, COUNTER - 4, MWW * 0.55, 16, 0, 0, TAU);
+    ctx.fill();
+    const g = ctx.createLinearGradient(MWX, MWY, MWX, MWY + MWH);
+    g.addColorStop(0, '#F4F6F9');
+    g.addColorStop(1, '#C3CAD3');
+    ctx.fillStyle = g;
+    rrect(ctx, MWX, MWY, MWW, MWH, 24);
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(40,50,60,0.35)';
+    ctx.stroke();
+    // binnenkant
+    const on = st.mwOn || 0;
+    const ix = MWX + 22, iy = MWY + 22, iw = 226, ih = MWH - 44;
+    const ig = ctx.createRadialGradient(ix + iw / 2, iy + ih * 0.4, 10, ix + iw / 2, iy + ih / 2, 170);
+    ig.addColorStop(0, on ? '#FFF1B8' : '#4A4F57');
+    ig.addColorStop(1, on ? '#F2B24A' : '#25292F');
+    ctx.fillStyle = ig;
+    rrect(ctx, ix, iy, iw, ih, 12);
+    ctx.fill();
+    // ei-spetters tegen de binnenwand
+    if (st.splat) drawSplats(ix, iy, iw, ih, st.splat);
+    // draaiplateau
+    ctx.fillStyle = on ? 'rgba(255,255,255,0.7)' : 'rgba(200,205,215,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(ix + iw / 2, iy + ih - 24, 92, 18, 0, 0, TAU);
+    ctx.fill();
+    const a = t * (on ? 3 : 0);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.ellipse(ix + iw / 2 + Math.cos(a) * 60, iy + ih - 24 + Math.sin(a) * 10, 10, 4, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    st._mwOff = { ox, oy };
+  }
+
+  function drawMicrowaveFront(st, t) {
+    const { ox, oy } = st._mwOff || { ox: 0, oy: 0 };
+    ctx.save();
+    ctx.translate(ox, oy);
+    const ix = MWX + 22, iy = MWY + 22, iw = 226, ih = MWH - 44;
+    const d = clamp(st.door || 0, 0, 1.2);
+    const pw = iw * Math.cos(Math.min(1, d) * 1.57);
+    if (pw > 3) {
+      // deur met glas
+      ctx.fillStyle = 'rgba(30,40,55,0.28)';
+      rrect(ctx, ix, iy, pw, ih, 12);
+      ctx.fill();
+      ctx.save();
+      rrect(ctx, ix, iy, pw, ih, 12);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(ix + 30, iy); ctx.lineTo(ix + 80, iy); ctx.lineTo(ix + 10, iy + ih); ctx.lineTo(ix - 40, iy + ih);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(ix + 110, iy); ctx.lineTo(ix + 130, iy); ctx.lineTo(ix + 60, iy + ih); ctx.lineTo(ix + 40, iy + ih);
+      ctx.fill();
+      if (st.splat) drawSplats(ix, iy, pw, ih, st.splat, 50);
+      ctx.restore();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#DDE2E8';
+      rrect(ctx, ix - 4, iy - 4, pw + 8, ih + 8, 14);
+      ctx.stroke();
+    } else {
+      // open deur, van de zijkant gezien
+      ctx.fillStyle = '#C3CAD3';
+      ctx.save();
+      ctx.translate(ix - 6, iy);
+      ctx.transform(1, -0.12, 0, 1, 0, 0);
+      rrect(ctx, -34, -8, 34, ih + 16, 6);
+      ctx.fill();
+      ctx.restore();
+    }
+    // bedieningspaneel met display
+    const px = MWX + 268, pwid = MWW - 290;
+    ctx.fillStyle = '#1C2026';
+    rrect(ctx, px, MWY + 30, pwid, 62, 12);
+    ctx.fill();
+    const val = st.counter ? st.counter.value : 0;
+    ctx.save();
+    ctx.font = '600 44px Fredoka';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#3DFF7A';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = st.mwOn || st.counter ? '#6CFF9A' : 'rgba(108,255,154,0.35)';
+    ctx.fillText(String(val), px + pwid / 2, MWY + 63);
+    ctx.restore();
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = '#E3E7EC';
+        ctx.beginPath();
+        ctx.arc(px + 24 + c * 38, MWY + 125 + r * 34, 12, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40,50,60,0.3)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = st.mwOn ? '#3FD46B' : '#2FA052';
+    rrect(ctx, px + 10, MWY + 222, pwid - 20, 26, 13);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSplats(x, y, w, h, k, seed = 0) {
+    ctx.save();
+    rrect(ctx, x, y, w, h, 12);
+    ctx.clip();
+    for (let j = 0; j < 10; j++) {
+      const sx = x + 15 + rnd(j + 11 + seed) * (w - 30), sy = y + 10 + rnd(j + 29 + seed) * (h - 50);
+      const r = (16 + rnd(j + 3 + seed) * 28) * k;
+      ctx.fillStyle = j % 3 ? 'rgba(255,253,240,0.95)' : 'rgba(255,196,40,0.97)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, TAU);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(sx - r * 0.3, sy, r * 0.6, r * 1.8 * k, r * 0.3);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBoomFx(p, t) {
+    const c = POS.fire;
+    if (p < 0.6) {
+      const k = p / 0.6;
+      drawImg('boom', c.x, c.y - 20, 300 + easeOut(k) * 500, k * 0.6, 1 - easeIn(k));
+    }
+    for (let j = 0; j < 10; j++) {
+      const a = (j / 10) * TAU + 0.2;
+      const rad = easeOut(clamp(p / 0.8)) * 420;
+      drawImg('cloud', c.x + Math.cos(a) * rad, c.y + Math.sin(a) * rad * 0.7, 140 + p * 160, 0, 0.9 * (1 - p));
+    }
+    // ei-stukjes vliegen weg
+    for (let j = 0; j < 14; j++) {
+      const a = rnd(j + 5) * TAU;
+      const v = 600 + rnd(j + 9) * 700;
+      const x = c.x + Math.cos(a) * v * p, y = c.y + Math.sin(a) * v * p + 900 * p * p;
+      ctx.fillStyle = j % 3 ? '#FFFDF2' : '#FFC628';
+      ctx.globalAlpha = 1 - p;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 16, 11, a, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawDizzy(n, t) {
+    const h = headWorld(n);
+    // ei op zijn hoofd
+    ctx.fillStyle = '#FFFDF2';
+    ctx.beginPath();
+    ctx.ellipse(h.x - 10, h.y - 98, 78, 26, -0.1, 0, TAU);
+    ctx.fill();
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.roundRect(h.x - 60 + k * 45, h.y - 100, 18, 40 + k * 12 + Math.sin(t * 3 + k) * 4, 9);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FFC628';
+    ctx.beginPath();
+    ctx.arc(h.x + 5, h.y - 108, 26, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath();
+    ctx.arc(h.x - 3, h.y - 116, 7, 0, TAU);
+    ctx.fill();
+    // sterretjes en rook
+    for (let k = 0; k < 5; k++) {
+      const a = t * 4 + (k / 5) * TAU;
+      drawImg(k % 2 ? 'dizzy' : 'star', h.x + Math.cos(a) * 150, h.y - 150 + Math.sin(a) * 35, 64, a);
+    }
+    for (let k = 0; k < 4; k++) {
+      const ph = (t * 0.8 + k / 4) % 1;
+      drawImg('cloud', h.x - 60 + k * 40, h.y - 140 - ph * 220, 70 + ph * 90, 0, (1 - ph) * 0.6);
+    }
+  }
+
   function drawBackground(t) {
     if (ep.scene === 'beach') return drawBeach(t);
+    if (ep.scene === 'kitchen') return drawKitchen(t);
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
     sky.addColorStop(0, '#4FB3F6');
     sky.addColorStop(0.7, '#A8DBFF');
@@ -654,9 +973,9 @@ export async function createEngine(canvas, ep, base = '.') {
   // ---------- Noob (3D) ----------
   function drawNoob(st) {
     const n = st.noob;
-    noob3d.update(n, st.t, { fireBoost: st.fireBoost });
+    noob3d.update(n, st.t, { fireBoost: MW ? 0.35 + 0.4 * (st.mwOn || 0) : st.fireBoost });
     // stokje (achter Noob, vanuit zijn hand naar het eten)
-    if (st.food && st.food.scale > 0.02 && !(st.seg.type === 'react' && st.seg.result === 'yum')) {
+    if (st.food && st.food.scale > 0.02 && st.food.attached !== false && !(st.seg.type === 'react' && st.seg.result === 'yum')) {
       const h = noob3d.hand();
       const f = st.food.pos;
       const dx = f.x - h.x, dy = f.y - h.y;
@@ -811,7 +1130,8 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.save();
     ctx.translate(f.pos.x, f.pos.y);
     ctx.rotate((f.rot || 0) + Math.sin(t * 2.5) * 0.03);
-    ctx.scale(f.scale, f.scale);
+    const fs = f.scale * FS * (MW ? lerp(1, 0.78, f.inside || 0) : 1);
+    ctx.scale(fs, fs);
     ctx.drawImage(off, -220, -220, 440, 440);
     ctx.restore();
 
@@ -1026,7 +1346,7 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.beginPath();
     ctx.arc(cx, y, cr, 0, TAU);
     ctx.fill();
-    const icon = done ? RESULT[r.result].badge : 'fire';
+    const icon = done ? RESULT[r.result].badge : (ep.icon || (MW ? 'timer' : 'fire'));
     drawImg(icon, cx, y - 2 * s, (done ? 56 : 52) * s * (active ? 1 + 0.06 * Math.sin(t * 10) : 1));
     // getal + eenheid
     const [num, unit] = splitLabel(r.label);
@@ -1173,12 +1493,24 @@ export async function createEngine(canvas, ep, base = '.') {
     ctx.translate(-cx, -cy);
 
     drawBackground(t);
-    drawFireBack(t, st.fireBoost);
-    drawRocks();
-    drawNoob(st);
-    drawFood(st.food, t);
-    drawFireFront(t, st.fireBoost, st.inFire);
-    drawEmbers(t, st.fireBoost);
+    if (st.food) st.food.inside = st.inFire;
+    if (MW) {
+      drawMicrowaveBack(st, t);
+      drawNoob(st);
+      // eten in de magnetron zit achter het glas; eten in de hand ervoor
+      const inMw = st.food && (st.food.attached === false || (st.inFire > 0.6 && (st.door ?? 0) < 0.5));
+      if (inMw) { drawFood(st.food, t); drawMicrowaveFront(st, t); }
+      else { drawMicrowaveFront(st, t); drawFood(st.food, t); }
+      if (st.boomFx != null) drawBoomFx(st.boomFx, t);
+    } else {
+      drawFireBack(t, st.fireBoost);
+      drawRocks();
+      drawNoob(st);
+      drawFood(st.food, t);
+      drawFireFront(t, st.fireBoost, st.inFire);
+      drawEmbers(t, st.fireBoost);
+    }
+    if (st.dizzy) drawDizzy(st.noob, t);
     if (st.crumbs) drawCrumbs(st.crumbs, t);
     for (const s of tl.segs) if (s.type === 'poof' && t >= s.start && t < s.start + 0.9) drawPoof(s, t);
     if (st.steamHead) drawSteamHead(st.noob, t);
@@ -1221,8 +1553,8 @@ export async function createEngine(canvas, ep, base = '.') {
   // ---------- hook: begin met de climax, spoel dan terug ----------
   const poofSeg = tl.segs.find((s) => s.type === 'poof');
   const reacts = tl.segs.filter((s) => s.type === 'react');
-  const hookOn = ep.hook !== false && (poofSeg || reacts.length);
-  const TEASE_FROM = poofSeg ? poofSeg.start - 0.3 : (reacts.at(-1)?.start ?? 0) - 0.1;
+  const hookOn = ep.hook !== false && (explodeSeg || poofSeg || reacts.length);
+  const TEASE_FROM = explodeSeg ? explodeSeg.start - 0.45 : poofSeg ? poofSeg.start - 0.3 : (reacts.at(-1)?.start ?? 0) - 0.1;
   const TEASE_LEN = 1.3, RW_LEN = 0.5, SKIP_TO = 1.2;
   const OFFSET = hookOn ? TEASE_LEN + RW_LEN - SKIP_TO : 0;
   const duration = +(tl.duration + OFFSET).toFixed(3);

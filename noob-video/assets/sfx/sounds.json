@@ -99,5 +99,33 @@
   "impact": {
     "prompt": "punchy cinematic boom impact hit, short",
     "duration": 0.6
+  },
+  "mwhum": {
+    "prompt": "microwave oven running, steady electric hum",
+    "duration": 3.0
+  },
+  "mwding": {
+    "prompt": "microwave oven finished, beep beep ding",
+    "duration": 1.0
+  },
+  "mwdoor": {
+    "prompt": "microwave door opening click",
+    "duration": 0.5
+  },
+  "explosion": {
+    "prompt": "cartoon egg exploding inside a microwave, loud pop boom with wet splat",
+    "duration": 1.2
+  },
+  "cough": {
+    "prompt": "funny cartoon character coughing from smoke, dazed",
+    "duration": 1.6
+  },
+  "eggbite": {
+    "prompt": "biting into a soft boiled egg, cartoon squishy chomp",
+    "duration": 0.5
+  },
+  "rumble": {
+    "prompt": "egg rattling and shaking violently, building tension rumble",
+    "duration": 3.0
   }
 }

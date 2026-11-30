@@ -132,6 +132,40 @@ export function drawFace(c, n, t) {
       break;
     }
 
+    case 'boom': {
+      // verdwaasd na de ontploffing: roetvlekken, schele ogen, verschroeide wenkbrauwen, hoestende mond
+      c.fillStyle = 'rgba(20,20,20,0.35)';
+      ellipse(c, -30, 12, 14, 9);
+      ellipse(c, 28, -36, 12, 7);
+      ellipse(c, 10, 40, 10, 6);
+      c.lineWidth = 3;
+      for (const sd of [-1, 1]) {
+        for (let k = 0; k < 3; k++) {
+          c.beginPath();
+          c.moveTo(sd * (14 + k * 7), -38 - (k % 2) * 3);
+          c.lineTo(sd * (18 + k * 7), -42 + (k % 2) * 3);
+          c.stroke();
+        }
+        c.fillStyle = '#FFFFFF';
+        c.beginPath();
+        c.arc(sd * 22, -12, 14, 0, TAU);
+        c.fill();
+        c.lineWidth = 2.4;
+        c.strokeStyle = INK;
+        c.stroke();
+        // ogen draaien rondjes
+        const a = t * 7 * sd;
+        c.fillStyle = INK;
+        c.beginPath();
+        c.arc(sd * 22 + Math.cos(a) * 6, -12 + Math.sin(a) * 6, 4.5, 0, TAU);
+        c.fill();
+      }
+      const o = 0.5 + 0.5 * Math.abs(Math.sin(t * 9));
+      c.fillStyle = MOUTH;
+      ellipse(c, 2, 28, 10 + 3 * o, 5 + 7 * o);
+      break;
+    }
+
     case 'cold': {
       // brain freeze: bezorgde wenkbrauwen met rijp, grote trillende ogen, klapperende tanden
       const jit = Math.sin(t * 55) * 1.2;

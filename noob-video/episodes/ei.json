@@ -1,0 +1,25 @@
+{
+  "scene": "kitchen",
+  "heat": "microwave",
+  "food": { "image": "egg", "scale": 0.8 },
+  "biteSfx": "eggbite",
+  "rounds": [
+    {
+      "label": "3 SEC", "count": 3,
+      "look": {},
+      "result": "yuck"
+    },
+    {
+      "label": "10 SEC", "count": 10,
+      "look": { "glow": true, "steam": true },
+      "wobble": 0.6,
+      "result": "hot"
+    },
+    {
+      "label": "30 SEC", "count": 30,
+      "look": { "glow": true },
+      "explode": true,
+      "result": "boom"
+    }
+  ]
+}
