@@ -1,4 +1,6 @@
 {
+  "hook": "loop",
+  "endAfter": 1.5,
   "scene": "kitchen",
   "heat": "microwave",
   "food": { "image": "egg", "scale": 0.8 },

@@ -1556,10 +1556,23 @@ export async function createEngine(canvas, ep, base = '.') {
   const hookOn = ep.hook !== false && (explodeSeg || poofSeg || reacts.length);
   const TEASE_FROM = explodeSeg ? explodeSeg.start - 0.45 : poofSeg ? poofSeg.start - 0.3 : (reacts.at(-1)?.start ?? 0) - 0.1;
   const TEASE_LEN = 1.3, RW_LEN = 0.5, SKIP_TO = 1.2;
-  const OFFSET = hookOn ? TEASE_LEN + RW_LEN - SKIP_TO : 0;
-  const duration = +(tl.duration + OFFSET).toFixed(3);
+  // loop-modus: stop kort na de laatste reactie en spoel terug naar het begin.
+  // Het terugspoelen loopt over de naad heen: het eerste deel aan het eind, de rest aan het begin.
+  const LOOP = ep.hook === 'loop' && reacts.length > 0;
+  const END = LOOP ? Math.min(tl.duration, reacts.at(-1).start + 0.15 + (ep.endAfter ?? 1.5)) : tl.duration;
+  const LRW = 0.75, SPLIT = 0.2;
+  const RW_START = LRW * (1 - SPLIT), RW_END = LRW * SPLIT;
+  const OFFSET = LOOP ? RW_START - SKIP_TO : hookOn ? TEASE_LEN + RW_LEN - SKIP_TO : 0;
+  const duration = LOOP ? +(RW_START + (END - SKIP_TO) + RW_END).toFixed(3) : +(tl.duration + OFFSET).toFixed(3);
 
   function storyTime(v) {
+    if (LOOP) {
+      const rw = (k) => ({ t: lerp(END, SKIP_TO, easeInOut(k)), rewind: k });
+      if (v < RW_START) return rw(SPLIT + (v / RW_START) * (1 - SPLIT));
+      const tt = SKIP_TO + (v - RW_START);
+      if (tt < END) return { t: tt };
+      return rw(clamp((tt - END) / RW_END) * SPLIT);
+    }
     if (!hookOn) return { t: v };
     if (v < TEASE_LEN) return { t: TEASE_FROM + v, teaser: true };
     if (v < TEASE_LEN + RW_LEN) {
@@ -1570,19 +1583,36 @@ export async function createEngine(canvas, ep, base = '.') {
   }
 
   const isBg = (c) => c.t === 0 && (c.sfx === 'music' || c.loop);
-  const cues = !hookOn ? tl.cues : [
-    ...tl.cues.filter(isBg).map((c) => ({ ...c, dur: duration })),
-    { t: 0, sfx: 'impact', vol: 0.9 },
-    // geluiden die in het teaser-stukje vallen (ook die er al middenin zitten)
-    ...tl.cues.filter((c) => !isBg(c)).flatMap((c) => {
-      const end = c.t + (c.dur ?? 3);
-      const a = Math.max(c.t, TEASE_FROM), b = Math.min(end, TEASE_FROM + TEASE_LEN);
-      if (b <= a) return [];
-      return [{ ...c, t: +(a - TEASE_FROM).toFixed(3), offset: +(a - c.t).toFixed(3), dur: +(b - a).toFixed(3), fadeOut: 0.12 }];
-    }),
-    { t: TEASE_LEN - 0.05, sfx: 'rewind', vol: 0.9 },
-    ...tl.cues.filter((c) => !isBg(c) && c.t >= SKIP_TO).map((c) => ({ ...c, t: +(c.t + OFFSET).toFixed(3) })),
-  ];
+  let cues;
+  if (LOOP) {
+    const storyEnd = duration - RW_END;
+    cues = [
+      ...tl.cues.filter(isBg).map((c) => ({ ...c, t: RW_START * 0.5, dur: +(storyEnd - RW_START * 0.5 + 0.1).toFixed(3), fadeOut: 0.25 })),
+      ...tl.cues.filter((c) => !isBg(c) && c.t >= SKIP_TO && c.t < END).map((c) => ({
+        ...c,
+        t: +(c.t + OFFSET).toFixed(3),
+        dur: +Math.min(c.dur ?? 3, END - c.t + 0.15).toFixed(3),
+        fadeOut: c.dur != null && c.dur <= END - c.t ? c.fadeOut : 0.15,
+      })),
+      // terugspoelgeluid verdeeld over de naad
+      { t: +(duration - RW_END).toFixed(3), sfx: 'rewind', vol: 0.9, dur: RW_END },
+      { t: 0, sfx: 'rewind', vol: 0.9, offset: RW_END, dur: RW_START, fadeOut: 0.1 },
+    ];
+  } else {
+    cues = !hookOn ? tl.cues : [
+      ...tl.cues.filter(isBg).map((c) => ({ ...c, dur: duration })),
+      { t: 0, sfx: 'impact', vol: 0.9 },
+      // geluiden die in het teaser-stukje vallen (ook die er al middenin zitten)
+      ...tl.cues.filter((c) => !isBg(c)).flatMap((c) => {
+        const end = c.t + (c.dur ?? 3);
+        const a = Math.max(c.t, TEASE_FROM), b = Math.min(end, TEASE_FROM + TEASE_LEN);
+        if (b <= a) return [];
+        return [{ ...c, t: +(a - TEASE_FROM).toFixed(3), offset: +(a - c.t).toFixed(3), dur: +(b - a).toFixed(3), fadeOut: 0.12 }];
+      }),
+      { t: TEASE_LEN - 0.05, sfx: 'rewind', vol: 0.9 },
+      ...tl.cues.filter((c) => !isBg(c) && c.t >= SKIP_TO).map((c) => ({ ...c, t: +(c.t + OFFSET).toFixed(3) })),
+    ];
+  }
 
   function drawRewind(k, v) {
     ctx.save();
