@@ -12,10 +12,11 @@ Follow this document for **every** video in this series. If a new request confli
 
 ## 2. Structure & retention
 - **Start immediately with a strong hook question** in the first 1–3 seconds. No long intro, no logo, no static frames.
+- **The hook sentence must sound natural and name both countries early and fluently**: the countries are what grabs attention. Good: *"What if everyone over thirty in the US and the UK vanished overnight?"* Bad: *"What if everyone over thirty vanished overnight, in America and the UK?"* (countries tacked on at the end, clumsy word order). Read the hook aloud before generating the voice.
 - **Opening shot: fly in over a map.** Show the countries on a 3D map, then zoom in/dive so that you **suddenly stand in one of its cities**.
 - **New scene or camera angle every 2–4 seconds.**
 - **Build tension continuously** (rounds + live scoreboard, stakes rising) and **reveal the probable winner only at the very end**.
-- End with a comment-bait question (CTA).
+- **End with a like/comment CTA**, spoken and shown on screen, e.g. *"Agree? Leave a like. Don't agree? Tell us in the comments."* Show it with a clear 👍 LIKE / 💬 COMMENT visual, animated in (not a static card).
 - No superfluous explanation; every sentence must earn its place. Maximise curiosity and viewer retention.
 
 ## 3. Content & facts
@@ -30,11 +31,18 @@ Follow this document for **every** video in this series. If a new request confli
 - **No clipping**: objects and characters must never pass through each other (balls through balls, cars, walls, furniture). Run the automated collision check (section 7) and fix every hit before the final render.
 - **No flicker / z-fighting**: coplanar surfaces (zebra crossings, road markings, decals, posters) must never share a height. Keep clear height gaps and/or `polygonOffset`. Check moving shots for shimmering.
 - Characters must stay fully in frame when they matter (vertical framing: keep important things inside the central ~75% of the width).
+- **No ugly "stamp" boxes**: don't use flat red rotated boxes/stamps like "OVER 30: GONE". Show such moments with an animation in the 3D scene itself (e.g. characters poofing away with a count-up of who's left, a clean title that animates in), placed deliberately and centred.
+- **Text on cards must be neatly aligned**: titles, numbers, units and flags line up on a clear grid, with consistent margins, nothing squeezed, overlapping or crooked. Check every card at full size.
+- **Text on 3D signs/placards must fit inside the sign** with a margin (scale the font to the sign; e.g. the "VOTE ME" placard text nearly fell off).
+- **Map labels and highlighted regions must be fully visible** and readable (e.g. "OREGON" and its shape were half off-screen or hidden). No half-disappearing objects.
+- **Sets must be complete from every camera angle**: no missing pieces or open backs on buildings/furniture (e.g. the Senate rostrum was partly missing in the "NOBODY QUALIFIES" shot). Check every shot's angle against its set.
+- **Long roads and moving shots must not flicker**: also check distant road surfaces and markings in fast tracking shots (the "2,800 MI COAST TO COAST" highway flickered). Use the logarithmic depth buffer, sufficient height gaps and a sensible camera near/far range.
 
 ## 5. Audio
 - **Narration: ElevenLabs**, natural **American male voice**: warm, clear, curious, pleasant to listen to, like a professional documentary narrator. Default voice: **Brian** (`nPczCjzI2devNBz1zQrb`), model `eleven_multilingual_v2`, stability ~0.45, similarity 0.8, style 0.25, speed ~1.1. Use the `/with-timestamps` endpoint for word timings.
 - **Exciting background music** (ElevenLabs Music, instrumental), ducked under the voice with sidechain compression.
-- **Matching sound effects** (ElevenLabs sound generation) on every cut, title, point, stamp and key action.
+- **Matching sound effects** (ElevenLabs sound generation) on every cut, title, point and key action, **always clearly quieter than the voice**: the voice must never be masked. Keep SFX low while words are spoken (duck SFX under the voice too, or place them in pauses), and check by listening to the whole mix.
+- **No piercing or shrill sounds**: no loud beeps, alarms or high-pitched tones (e.g. the heart-monitor beep in the doctors part had to go). When in doubt, leave a sound out.
 - Master loudness **−14 LUFS**, true peak −1.5 dB.
 - ElevenLabs is connected in the session via the proxy: no API key is needed. Never ask for keys in chat.
 
@@ -47,7 +55,7 @@ Follow this document for **every** video in this series. If a new request confli
 Engine: Three.js (toon shading + inverted-hull outlines), rendered frame by frame in headless Chromium (Playwright), 2D overlay canvas for captions and HUD, ffmpeg for encoding and mixing. Source per video lives in `video/<slug>/src/`.
 
 Before delivering, tick off all of these:
-1. [ ] Script 75–90 s; hook in the first sentence; reveal in the last ~10 s.
+1. [ ] Script 75–90 s; hook in the first sentence, natural, with both countries named fluently; reveal in the last ~10 s; ends with the like/comment CTA.
 2. [ ] Facts checked, with a source list in the video folder.
 3. [ ] Map fly-in opener that dives into a city.
 4. [ ] Shot changes every 2–4 s; every shot has smooth camera motion.
@@ -56,12 +64,12 @@ Before delivering, tick off all of these:
 7. [ ] **Collision check run**: zero overlaps between characters, vehicles and solid props.
 8. [ ] **Flicker check**: no z-fighting on markings or decals; inspect zoomed frames of moving shots.
 9. [ ] Contact sheet of ~25 frames reviewed: framing, faces visible, nothing cut off, captions readable and not overlapping the HUD.
-10. [ ] Dynamic word-by-word captions in sync; scoreboard correct.
-11. [ ] Audio: voice clear, music ducked, SFX on cuts/points/reveal, −14 LUFS.
+10. [ ] Dynamic word-by-word captions in sync; scoreboard correct; every card and sign has neatly aligned text that fits; no stamp boxes.
+11. [ ] Audio: voice clear, music ducked, SFX quieter than the voice and never shrill, −14 LUFS.
 12. [ ] Final file 1080×1920, 30 fps, 75–90 s.
 
 ## 8. Video log
 | # | Title | Folder | Status |
 |---|-------|--------|--------|
 | 1 | USA vs Japan — What if all adults disappeared? | `video/usa-vs-japan/` | delivered |
-| 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | delivered 2026-12-20 (79.6 s; collision check clean; sources in SOURCES.md) |
+| 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | delivered 2026-12-20 (79.6 s; collision check clean; sources in SOURCES.md). Feedback received and added to this document: hook wording, the OVER 30 stamp, the area card, Oregon framing, loud SFX, highway flicker, heart-monitor beep, rostrum gap, VOTE ME placard, like/comment CTA |
