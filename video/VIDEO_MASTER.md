@@ -72,4 +72,4 @@ Before delivering, tick off all of these:
 | # | Title | Folder | Status |
 |---|-------|--------|--------|
 | 1 | USA vs Japan — What if all adults disappeared? | `video/usa-vs-japan/` | delivered |
-| 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | delivered 2026-12-20 (79.6 s; collision check clean; sources in SOURCES.md). Feedback received and added to this document: hook wording, the OVER 30 stamp, the area card, Oregon framing, loud SFX, highway flicker, heart-monitor beep, rostrum gap, VOTE ME placard, like/comment CTA |
+| 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | v2 delivered 2026-12-20 with all feedback applied (80.4 s; collision check clean; sources in SOURCES.md). Feedback received and added to this document: hook wording, the OVER 30 stamp, the area card, Oregon framing, loud SFX, highway flicker, heart-monitor beep, rostrum gap, VOTE ME placard, like/comment CTA |

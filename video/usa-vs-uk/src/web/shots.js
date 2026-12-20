@@ -34,11 +34,11 @@ const PTb = P([v3(-1, 2.6, 11.5), v3(2.5, 2.4, 10.5)], [v3(1, 2.0, 0.5), v3(1.4,
 export function buildShots(S) {
   const shots = []; const add = (t0, t1, set, cam, update, extra = {}) => shots.push({ t0, t1, set, cam, update, ...extra });
   const M = S.map, L = S.london, N = S.nyc;
-  const mapReset = () => { M.ghost.visible = false; M.oregon.visible = false; M.oregonLabel.visible = false; M.cloudLayer.forEach(c => c.visible = false); };
+  const mapReset = () => { M.usLabel.visible = true; M.old.forEach(b => poofAt(b.userData.poof, 0)); M.ghost.visible = false; M.oregon.visible = false; M.oregonLabel.visible = false; M.cloudLayer.forEach(c => c.visible = false); };
 
   // ===== HOOK: map fly-in =====
   add(0, 2.3, 'map', P([v3(-36, 50, 42), v3(-31, 44, 36)], [v3(-35, 0, 1), v3(-31, 0, 0)], 50), (t, u) => {
-    mapReset(); M.old.forEach((b, k) => { const pu = (t - 1.4 - (k % 6) * 0.05) / 0.5; b.visible = pu <= 0; if (pu > 0) poofAt(b.userData.poof, pu, 2.2); else { poofAt(b.userData.poof, 0); hop(b, t, { amp: 0.2, freq: 1.8, phase: b.userData.ph }); b.setExpr('calm'); } });
+    mapReset(); M.usLabel.visible = !(t > 1.1 && t < 2.4); M.old.forEach((b, k) => { const pu = (t - 1.4 - (k % 6) * 0.05) / 0.5; b.visible = pu <= 0; if (pu > 0) poofAt(b.userData.poof, pu, 2.2); else { poofAt(b.userData.poof, 0); hop(b, t, { amp: 0.2, freq: 1.8, phase: b.userData.ph }); b.setExpr('calm'); } });
     M.young.forEach(b => { b.setExpr(t > 1.8 ? 'shock' : 'smile'); hop(b, t, { amp: 0.25, freq: 2, phase: b.userData.ph }); });
   }, { light: 'day', noPunch: true });
   add(2.3, 4.15, 'map', P([v3(-31, 44, 36), v3(5, 46, 20), v3(42, 20, 4), v3(45, 3.4, -9)], [v3(-31, 0, 0), v3(20, 0, -8), v3(45, 0, -14), v3(45.2, 1.2, -14.5)], 50, u => easeIn(u) * 0.6 + glide(u) * 0.4), (t, u) => {
@@ -67,7 +67,7 @@ export function buildShots(S) {
 
   // ===== ROUND 1: SIZE =====
   add(15.19, 16.65, 'stage', RC(v3(0, 7, 16)), (t) => roundCard(S, t), { light: 'stage', round: 1 });
-  add(16.65, 18.3, 'map', P([v3(-44, 34, 22), v3(-50, 28, 16)], [v3(-54, 0, -4), v3(-56, 0, -4)], 50), (t, u) => {
+  add(16.65, 18.3, 'map', P([v3(-54.5, 30, 15), v3(-55.7, 25, 11.5)], [v3(-55.2, 0, -5.5), v3(-55.7, 0, -5.5)], 50), (t, u) => {
     mapReset(); M.old.forEach(b => b.visible = false); M.young.forEach(b => { b.setExpr('surprised'); idle(b, t, b.userData.ph * 6); });
     M.oregon.visible = true; M.oregonLabel.visible = u > 0.15;
     const k = easeOut(clamp(u / 0.75)); M.ghost.visible = true;
@@ -132,7 +132,7 @@ export function buildShots(S) {
     stageBase(S, t, { trophy: true, confetti: true }); const s = S.stage; s.a.setExpr(u < 0.5 ? 'smug' : 'determined'); s.a.rotation.y = 0.1; s.b.setExpr('happy');
     s.trophy.position.set(1.5, 2.9, 0.5); const tt = t - 72.25; s.confetti.children.forEach(c => { const d = c.userData; c.position.set(d.x + Math.sin(tt * 2 + d.ph) * 0.4, ((d.y0 - tt * d.sp * 3) % 22 + 22) % 22 - 2, d.z); });
   }, { light: 'stage' });
-  add(75.19, 80.0, 'stage', P([v3(0, 2.0, 12.5), v3(0, 1.9, 10.8)], [v3(0, 1.3, 0.5)], 45), (t, u) => {
+  add(75.19, 80.4, 'stage', P([v3(0, 2.0, 12.5), v3(0, 1.9, 10.8)], [v3(0, 1.3, 0.5)], 45), (t, u) => {
     stageBase(S, t, { trophy: true, confetti: true }); const s = S.stage; s.a.rotation.y = 0.15; s.b.rotation.y = -0.15; s.a.setExpr('smile'); s.b.setExpr('smile'); s.trophy.position.set(1.5, 2.9, 0.5); s.trophy.rotation.y = t * 1.5;
     const tt = t - 72.25; s.confetti.children.forEach(c => { const d = c.userData; c.position.set(d.x + Math.sin(tt * 2 + d.ph) * 0.4, ((d.y0 - tt * d.sp * 3) % 22 + 22) % 22 - 2, d.z); c.rotation.set(tt * d.rs, tt * d.rs * 0.7, 0); });
     if (Math.floor(t * 1.3) % 4 === 0 && (t * 1.3) % 1 < 0.12) { s.a.setExpr('blink'); s.b.setExpr('blink'); }
@@ -143,19 +143,43 @@ export function buildShots(S) {
 // ---------- overlay config ----------
 const flash = (ctx, t, t0, t1, col = '255,255,255') => { if (t < t0 || t > t1) return; const a = 1 - Math.abs((t - (t0 + t1) / 2) / ((t1 - t0) / 2)); ctx.fillStyle = `rgba(${col},${clamp(a)})`; ctx.fillRect(0, 0, 1080, 1920); };
 const twoRow = (c, title, a, b, colA = '#1E4FD8', colB = '#C8102E') => { txt(c, title, 0, -55, 46, '#333', { stroke: 0, shadow: false }); flagCircle(c, 'us', -300, 30, 46); txt(c, a, -150, 32, 72, colA, { stroke: 0, shadow: false }); flagCircle(c, 'uk', 90, 30, 46); txt(c, b, 250, 32, 72, colB, { stroke: 0, shadow: false }); };
+
+// clean big title (no box, no rotation): scales in, gentle pulse, fades out
+const bigText = (ctx, t, t0, t1, lines, col, y, size) => { if (t < t0 || t > t1) return; const a = backOut(clamp((t - t0) / 0.3)), o = clamp((t1 - t) / 0.2), p = 1 + Math.sin((t - t0) * 9) * 0.02; ctx.save(); ctx.globalAlpha = o; ctx.translate(540, y); ctx.scale(a * p, a * p); lines.forEach((l, k) => txt(ctx, l, 0, (k - (lines.length - 1) / 2) * size * 1.0, size, k ? '#fff' : col, { stroke: size * 0.16 })); ctx.restore(); };
+// hook: a "30+" badge pops in, a red slash strikes through it, then it shrinks away
+const badge30 = (ctx, t) => { if (t < 1.15 || t > 2.35) return; const a = backOut(clamp((t - 1.15) / 0.3)) * (1 - easeIn(clamp((t - 2.05) / 0.3))); const s = clamp((t - 1.45) / 0.22); ctx.save(); ctx.translate(540, 560); ctx.scale(a * 1.15, a * 1.15);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(8, 14, 170, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 0, 170, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#ff3b55'; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(0, 0, 145, 0, Math.PI * 2); ctx.stroke();
+  txt(ctx, '30+', 0, 6, 150, '#111', { stroke: 0, shadow: false });
+  if (s > 0) { const d = 145 * Math.SQRT1_2; ctx.lineCap = 'round'; ctx.strokeStyle = '#ff3b55'; ctx.lineWidth = 30; ctx.beginPath(); ctx.moveTo(-d, -d); ctx.lineTo(-d + 2 * d * s, -d + 2 * d * s); ctx.stroke(); }
+  ctx.restore(); };
+const thumb = (ctx, x, y, s, col) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-30, -6, 14, 40, 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(0, -10); ctx.lineTo(6, -34); ctx.quadraticCurveTo(16, -40, 18, -26); ctx.lineTo(14, -8); ctx.lineTo(30, -8); ctx.quadraticCurveTo(40, -6, 36, 6); ctx.lineTo(30, 30); ctx.quadraticCurveTo(28, 36, 20, 36); ctx.lineTo(-12, 36); ctx.closePath(); ctx.fill(); ctx.restore(); };
+const bubble = (ctx, x, y, s, col, t) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-36, -30, 72, 52, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(-18, 20); ctx.lineTo(-26, 36); ctx.lineTo(-2, 20); ctx.fill(); ctx.fillStyle = '#ff3b55'; [-16, 0, 16].forEach((dx, k) => { const b = Math.max(0, Math.sin(t * 8 - k * 0.9)) * 4; ctx.beginPath(); ctx.arc(dx, -4 - b, 5, 0, Math.PI * 2); ctx.fill(); }); ctx.restore(); };
+// end CTA: "AGREE? leave a like / DON'T AGREE? leave a comment"
+const ctaLikeComment = (ctx, t) => { if (t < 75.19) return;
+  const pop = (t0) => backOut(clamp((t - t0) / 0.3)), bob = (ph) => Math.sin(t * 5 + ph) * 6;
+  let a = pop(75.19); ctx.save(); ctx.translate(540, 330); ctx.scale(a, a); txt(ctx, 'AGREE?', 0, 0, 120, '#FFE03A', { stroke: 20 }); ctx.restore();
+  if (t >= 75.62) { a = pop(75.62); const hit = 1 + 0.15 * Math.max(0, 1 - Math.abs(t - 76.0) / 0.2); ctx.save(); ctx.translate(540, 490 + bob(0)); ctx.scale(a * hit, a * hit); pill(ctx, 0, 0, 720, 130, '#1E6FFF', 65, '#111', 8); thumb(ctx, -265, -4, 1.3, '#fff'); txt(ctx, 'LEAVE A LIKE', 55, 4, 60, '#fff', { stroke: 0, shadow: false }); ctx.restore();
+    // little burst of thumbs when "like" is spoken
+    if (t > 75.9 && t < 77.0) { const u = (t - 75.9) / 1.1; for (let k = 0; k < 7; k++) { const ang = -Math.PI / 2 + (k - 3) * 0.42; thumb(ctx, 540 + Math.cos(ang) * (120 + u * 260), 490 + Math.sin(ang) * (80 + u * 200), 0.6 * (1 - u), `rgba(30,111,255,${1 - u})`); } } }
+  if (t >= 76.55) { a = pop(76.55); ctx.save(); ctx.translate(540, 1545); ctx.scale(a, a); txt(ctx, "DON'T AGREE?", 0, 0, 100, '#fff', { stroke: 18 }); ctx.restore(); }
+  if (t >= 77.32) { a = pop(77.32); ctx.save(); ctx.translate(540, 1700 + bob(1.5)); ctx.scale(a, a); pill(ctx, 0, 0, 840, 130, '#ff3b55', 65, '#111', 8); bubble(ctx, -325, 0, 1.2, '#fff', t); txt(ctx, 'LEAVE A COMMENT', 55, 4, 58, '#fff', { stroke: 0, shadow: false }); ctx.restore(); }
+};
+
 export const CONFIG = {
-  total: 79.6, flags: ['us', 'uk'],
+  total: 80.4, flags: ['us', 'uk'],
   score: [15.19, 73.75], big: [53.35, 56.1],
   points: [{ t: 23.05, who: 'b' }, { t: 31.3, who: 'a' }, { t: 43.25, who: 'b' }, { t: 52.2, who: 'a' }, { t: 72.3, who: 'b' }],
   rounds: [[15.19, 16.65, 1, 'SIZE', '#3dd6ff'], [24.39, 26.32, 2, 'ENERGY', '#FFE03A'], [32.74, 34.61, 3, 'DOCTORS', '#7bff8a'], [44.79, 46.38, 4, 'FOOD', '#ff9f1c'], [54.27, 56.19, 'FINAL ROUND', "WHO'S IN CHARGE?", '#ff4d6d']],
   cards(ctx, t) {
-    stamp(ctx, t, 1.5, 2.3, 'OVER 30: GONE', '#ff2e4d', 640, -0.12, 110);
+    badge30(ctx, t);
     flash(ctx, t, 3.85, 4.45);
     if (t >= 4.3 && t < 7.33) { const a = backOut(clamp((t - 4.3) / 0.35)), o = clamp((7.33 - t) / 0.2); ctx.save(); ctx.globalAlpha = o; ctx.translate(540, 470); ctx.scale(a, a); txt(ctx, 'WHO BOUNCES', 0, -70, 112, '#fff', { stroke: 18 }); txt(ctx, 'BACK FASTER?', 0, 55, 124, '#FFE03A', { stroke: 20 }); flagCircle(ctx, 'us', -330, 200, 70); flagCircle(ctx, 'uk', 330, 200, 70); txt(ctx, 'VS', 0, 200, 90, '#ff4d6d', { stroke: 14 }); ctx.restore(); }
     if (t >= 7.36 && t < 9.0) { const a = backOut(clamp((t - 7.36) / 0.3)), o = clamp((9.0 - t) / 0.2); ctx.save(); ctx.globalAlpha = o; ctx.translate(540, 520); ctx.scale(a, a); txt(ctx, 'DAY 1', 0, 0, 190, '#fff', { stroke: 22 }); txt(ctx, 'NOBODY OVER 30', 0, 140, 60, '#FFE03A', { stroke: 10 }); ctx.restore(); }
     card(ctx, t, 9.1, 12.5, 470, (c, p) => { flagCircle(c, 'us', -330, 0, 64); txt(c, '≈' + fmt(130e6 * clamp(p * 1.6)), 50, -22, 88, '#1E4FD8', { stroke: 0, shadow: false }); txt(c, 'PEOPLE UNDER 30', 50, 58, 44, '#333', { stroke: 0, shadow: false }); });
     card(ctx, t, 12.65, 15.1, 470, (c, p) => { flagCircle(c, 'uk', -330, 0, 64); txt(c, '≈' + fmt(25e6 * clamp(p * 1.6)), 50, -22, 88, '#C8102E', { stroke: 0, shadow: false }); txt(c, 'PEOPLE UNDER 30', 50, 58, 44, '#333', { stroke: 0, shadow: false }); });
-    card(ctx, t, 16.75, 18.3, 470, (c) => { txt(c, 'AREA (SQ MILES)', 0, -55, 46, '#333', { stroke: 0, shadow: false }); flagCircle(c, 'uk', -320, 30, 46); txt(c, '94,000', -150, 32, 64, '#C8102E', { stroke: 0, shadow: false }); txt(c, 'OREGON', 170, -2, 34, '#b8860b', { stroke: 0, shadow: false }); txt(c, '98,000', 220, 44, 64, '#b8860b', { stroke: 0, shadow: false }); }, { h: 230 });
+    card(ctx, t, 16.75, 18.3, 470, (c) => { txt(c, 'AREA IN SQUARE MILES', 0, -78, 40, '#555', { stroke: 0, shadow: false }); c.fillStyle = '#ddd'; c.fillRect(-2, -40, 4, 140); flagCircle(c, 'uk', -262, -2, 28); txt(c, 'UK', -222, 0, 46, '#C8102E', { stroke: 0, shadow: false, align: 'left' }); txt(c, '94,000', -215, 66, 74, '#C8102E', { stroke: 0, shadow: false }); c.fillStyle = '#ffd23f'; c.strokeStyle = '#111'; c.lineWidth = 4; c.beginPath(); c.roundRect(80, -25, 50, 50, 8); c.fill(); c.stroke(); txt(c, 'OREGON', 144, 0, 46, '#b8860b', { stroke: 0, shadow: false, align: 'left' }); txt(c, '98,000', 215, 66, 74, '#b8860b', { stroke: 0, shadow: false }); }, { h: 250 });
     card(ctx, t, 18.4, 20.45, 470, (c) => { flagCircle(c, 'uk', -340, 0, 56); txt(c, '≈2,500', 40, -28, 84, '#C8102E', { stroke: 0, shadow: false }); txt(c, 'TRAIN STATIONS', 40, 50, 44, '#333', { stroke: 0, shadow: false }); });
     card(ctx, t, 20.6, 22.95, 470, (c, p) => { flagCircle(c, 'us', -340, 0, 56); txt(c, '≈' + fmt(2800 * clamp(p * 1.4)) + ' MI', 40, -28, 84, '#1E4FD8', { stroke: 0, shadow: false }); txt(c, 'COAST TO COAST', 40, 50, 44, '#333', { stroke: 0, shadow: false }); });
     card(ctx, t, 26.42, 29.07, 470, (c, p) => { flagCircle(c, 'uk', -340, -20, 50); txt(c, 'ENERGY IMPORTED', 40, -50, 58, '#333', { stroke: 0, shadow: false }); bar(c, -270, 40, 460, 54, 0.4 * easeOut(p), '#C8102E'); txt(c, `≈${Math.round(40 * easeOut(p))}%`, 310, 40, 64, '#C8102E', { stroke: 0, shadow: false }); }, { h: 230 });
@@ -164,22 +188,17 @@ export const CONFIG = {
     card(ctx, t, 37.04, 39.4, 470, (c) => { flagCircle(c, 'uk', -350, 0, 50); txt(c, 'DOCTORS AT ~24', 40, -30, 70, '#C8102E', { stroke: 0, shadow: false }); txt(c, 'already working in hospitals', 40, 42, 44, '#333', { stroke: 0, shadow: false, weight: 700 }); });
     card(ctx, t, 39.54, 43.2, 470, (c, p) => { flagCircle(c, 'us', -350, -40, 46); txt(c, 'COLLEGE 4 + MED 4 + RESIDENCY 3–7', 40, -50, 36, '#333', { stroke: 0, shadow: false }); txt(c, 'AGE ' + Math.round(18 + 13 * clamp((t - 39.6) / 3.3)), 40, 40, 84, '#1E4FD8', { stroke: 0, shadow: false }); }, { h: 230 });
     card(ctx, t, 46.48, 49.59, 470, (c, p) => { flagCircle(c, 'uk', -340, -20, 50); txt(c, 'FOOD GROWN AT HOME', 40, -50, 52, '#333', { stroke: 0, shadow: false }); bar(c, -270, 40, 460, 54, 0.6 * easeOut(p), '#C8102E'); txt(c, `≈${Math.round(60 * easeOut(p))}%`, 310, 40, 64, '#C8102E', { stroke: 0, shadow: false }); }, { h: 230 });
-    stamp(ctx, t, 47.9, 49.5, 'SOLD OUT', '#ff2e4d', 980, -0.14, 120);
+    bigText(ctx, t, 47.9, 49.5, ['SOLD OUT'], '#ff3b55', 820, 140);
     card(ctx, t, 49.69, 52.1, 470, (c) => { flagCircle(c, 'us', -350, 0, 50); txt(c, 'GROWS FAR MORE', 40, -30, 70, '#1E4FD8', { stroke: 0, shadow: false }); txt(c, 'food than it can eat', 40, 42, 44, '#333', { stroke: 0, shadow: false, weight: 700 }); });
     card(ctx, t, 56.3, 58.75, 470, (c) => { flagCircle(c, 'us', -350, 0, 50); txt(c, 'PRESIDENT: 35+', 40, -30, 74, '#1E4FD8', { stroke: 0, shadow: false }); txt(c, 'U.S. Constitution, Art. II', 40, 42, 44, '#333', { stroke: 0, shadow: false, weight: 700 }); });
     card(ctx, t, 58.9, 60.7, 470, (c) => { flagCircle(c, 'us', -350, 0, 50); txt(c, 'SENATOR: 30+', 40, -30, 74, '#1E4FD8', { stroke: 0, shadow: false }); txt(c, 'U.S. Constitution, Art. I', 40, 42, 44, '#333', { stroke: 0, shadow: false, weight: 700 }); });
-    stamp(ctx, t, 61.0, 62.45, 'NOBODY QUALIFIES', '#ff2e4d', 1020, -0.1, 86);
+    bigText(ctx, t, 61.0, 62.45, ['NOBODY', 'QUALIFIES'], '#ff3b55', 420, 120);
     card(ctx, t, 62.6, 65.35, 470, (c) => twoRow(c, 'MIN. AGE: HOUSE vs PARLIAMENT', '25', '18'), { h: 230 });
     card(ctx, t, 65.5, 68.0, 470, (c, p) => { flagCircle(c, 'uk', -350, 0, 50); txt(c, 'ELECTION ≈5 WEEKS', 40, -30, 64, '#C8102E', { stroke: 0, shadow: false }); txt(c, '25 working days, by law', 40, 42, 44, '#333', { stroke: 0, shadow: false, weight: 700 }); });
     if (t >= 68.15 && t < 72.25) { const pulse = 1 + Math.sin(t * 14) * 0.05 * clamp((t - 69) / 2); ctx.save(); ctx.translate(540, 470); ctx.scale(pulse, pulse); ctx.globalAlpha = clamp((t - 68.15) / 0.3); txt(ctx, 'BOUNCES BACK FASTER', 0, -60, 74, '#fff', { stroke: 14 }); txt(ctx, '? ? ?', 0, 60, 150, '#FFE03A', { stroke: 20 }); ctx.restore(); }
     flash(ctx, t, 72.2, 72.42);
     if (t >= 72.3 && t < 73.79) { const a = backOut(clamp((t - 72.3) / 0.35)); ctx.save(); ctx.translate(540, 470); ctx.scale(a, a); ctx.rotate(-0.04); txt(ctx, 'WINNER', 0, -90, 110, '#FFE03A', { stroke: 18 }); flagCircle(ctx, 'uk', -230, 60, 70); txt(ctx, 'UK', 70, 60, 180, '#fff', { stroke: 22 }); ctx.restore(); }
     if (t >= 73.85 && t < 75.19) { const a = backOut(clamp((t - 73.85) / 0.3)); ctx.save(); ctx.translate(540, 480); ctx.scale(a, a); txt(ctx, 'BUT LONG-TERM...', 0, 0, 92, '#fff', { stroke: 16 }); txt(ctx, 'food + fuel + land', 0, 100, 56, '#7cc4ff', { stroke: 10 }); ctx.restore(); }
-    if (t >= 75.25) {
-      const a = backOut(clamp((t - 75.25) / 0.35)); ctx.save(); ctx.translate(540, 420); ctx.scale(a, a);
-      txt(ctx, 'WHO WOULD', 0, -70, 104, '#fff', { stroke: 16 }); txt(ctx, 'YOU BET ON?', 0, 40, 112, '#FFE03A', { stroke: 18 });
-      flagCircle(ctx, 'uk', -260, 190, 64); txt(ctx, 'or', 0, 190, 70, '#fff', { stroke: 12 }); flagCircle(ctx, 'us', 260, 190, 64); ctx.restore();
-      if (t >= 77.15) { const b = backOut(clamp((t - 77.15) / 0.3)); const bob = Math.sin(t * 8) * 8; ctx.save(); ctx.translate(540, 1520 + bob); ctx.scale(b, b); pill(ctx, 0, 0, 560, 120, '#ff2e4d', 60, '#111', 8); txt(ctx, 'COMMENT BELOW ↓', 0, 4, 60, '#fff', { stroke: 0, shadow: false }); ctx.restore(); }
-    }
+    ctaLikeComment(ctx, t);
   },
 };

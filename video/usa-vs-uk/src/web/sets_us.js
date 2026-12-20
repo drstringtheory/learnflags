@@ -111,10 +111,10 @@ export function plaza() {
 // ================= DESERT HIGHWAY =================
 export function desert() {
   const g = new THREE.Group(); const o = { g, bg: gradientBG('#59a9ff', '#ffe8c4', '#bfe0ff'), life: [], actors: [], solids: [] };
-  plane(4000, 4000, M('#d9a066'), 0, -0.02, 0, g);
-  plane(9, 3000, M('#3b3d44'), 0, 0, -1400, g);
-  for (let z = 80; z > -2900; z -= 10) plane(0.2, 4, decalMat('#f2c200'), 0, 0.012, z, g);
-  [-1, 1].forEach(s => plane(0.18, 3000, decalMat('#f4f4f4'), s * 4.1, 0.012, -1400, g));
+  plane(4000, 4000, M('#d9a066'), 0, -0.15, 0, g);
+  plane(9, 1300, M('#3b3d44'), 0, 0, -560, g);
+  for (let z = 80; z > -1100; z -= 10) plane(0.32, 4, decalMat('#f2c200'), 0, 0.04, z, g);
+  [-1, 1].forEach(s => plane(0.3, 1300, decalMat('#f4f4f4'), s * 4.05, 0.04, -560, g));
   const R = rng(91);
   for (let k = 0; k < 18; k++) { const x = (k % 2 ? 1 : -1) * (40 + R() * 200), z = -100 - R() * 1600; const w = 20 + R() * 40, h = 25 + R() * 45; const m = box(w, h, w * 0.7, ['#b5532d', '#c4643a', '#a8492a'][k % 3], x, 0, z, g); box(w * 0.9, 3, w * 0.6, '#d07a4a', x, h, z, g, false); }
   for (let k = 0; k < 40; k++) { const x = (R() < 0.5 ? -1 : 1) * (9 + R() * 60), z = 30 - R() * 500; const c = new THREE.Group(); c.position.set(x, 0, z); g.add(c); cyl(0.5, 0.6, 5, '#3f8f4a', 0, 0, 0, c, 10); const a = cyl(0.35, 0.35, 2, '#3f8f4a', 1.1, 2.3, 0, c, 8); const b = cyl(0.35, 0.35, 1.6, '#3f8f4a', -1.0, 1.6, 0, c, 8); box(1.1, 0.5, 0.5, '#3f8f4a', 0.6, 2.3, 0, c, false); box(1.0, 0.5, 0.5, '#3f8f4a', -0.5, 1.6, 0, c, false); }
@@ -229,7 +229,7 @@ export function chamber() {
   plane(60, 60, M('#2f4f9a'), 0, 0, 0, g);
   for (let k = 0; k < 9; k++) { const a = k / 8; }
   box(50, 16, 0.6, '#e6dcc4', 0, 0, -16, g, false);
-  for (let k = -4; k <= 4; k++) { box(1, 14, 1, '#d8ccb0', k * 5.5, 0, -15.4, g, false); }
+  for (let k = -4; k <= 4; k++) { if (k !== 0) box(1, 14, 1, '#d8ccb0', k * 5.5, 0, -15.6, g, false); }
   // tiers of desks in semicircles facing the rostrum at z=-12
   o.desks = [];
   for (let row = 0; row < 3; row++) { const r = 7 + row * 3.2; for (let k = 0; k <= 10; k++) { const a = -1.15 + k * 0.23; const d = new THREE.Group(); d.position.set(Math.sin(a) * r, row * 0.4, -12 + Math.cos(a) * r); d.rotation.y = a + Math.PI; g.add(d); box(1.4, 1.1, 0.9, '#7a3e1d', 0, 0, 0, d); box(1.5, 0.08, 1.0, '#5b2c13', 0, 1.1, 0, d, false); if (row) box(60, 0.4, 3.2, '#2a478c', 0, -0.4, 0, d, false).visible = false; o.solids.push(d); o.desks.push(d); } }

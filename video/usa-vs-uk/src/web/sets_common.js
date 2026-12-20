@@ -65,12 +65,12 @@ export async function map() {
   o.solids = []; o.actors = [...o.old, ...o.young];
   // UK ghost for Oregon comparison
   {
-    const c = (o.ukPolys.flatMap(p => p[0])).reduce((a, p) => [a[0] + p[0], a[1] + p[1]], [0, 0]); const n = o.ukPolys.reduce((a, p) => a + p[0].length, 0);
-    o.ukCenter = [c[0] / n, c[1] / n];
+    const pts = o.ukPolys.flatMap(p => p[0]).filter(([lo, la]) => la < 58.8); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    o.ukCenter = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
     const [cx, cy] = proj(...o.ukCenter);
     const shapes = ringsToShapes(o.ukPolys, (x, y) => [x - cx, y - cy]);
     const eg = new THREE.ExtrudeGeometry(shapes, { depth: 0.6, bevelEnabled: false }); eg.rotateX(-Math.PI / 2);
-    o.ghost = new THREE.Mesh(eg, new THREE.MeshToonMaterial({ color: '#ff4d6d', transparent: true, opacity: 0.85, gradientMap: GRAD })); o.ghost.visible = false; g.add(o.ghost);
+    o.ghost = new THREE.Mesh(eg, new THREE.MeshToonMaterial({ color: '#ff4d6d', transparent: true, opacity: 0.72, gradientMap: GRAD })); o.ghost.visible = false; g.add(o.ghost);
     o.ghostStart = mapPos(...o.ukCenter, 1.5);
     o.oregonC = mapPos(-120.6, 44.0, 1.5);
     // Oregon outline (approx.)

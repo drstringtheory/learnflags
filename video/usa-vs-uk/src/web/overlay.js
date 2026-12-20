@@ -16,7 +16,7 @@ export function setWords(words) {
   });
   CHUNKS.forEach((c, i) => { c.t0 = c[0].s - 0.05; c.t1 = CHUNKS[i + 1] ? Math.min(CHUNKS[i + 1][0].s - 0.05, c[c.length - 1].e + 0.6) : c[c.length - 1].e + 0.8; });
 }
-const KEY_US = /^(america|american|usa)/i, KEY_JP = /^(uk|britain|british|united|kingdom|parliament)/i, KEY_NUM = /(thirty|twenty|forty|sixty|eighteen|hundred|thousand|million|percent|five|weeks|miles|two\b)/i;
+const KEY_US = /^(america|american|usa|us\b)/i, KEY_JP = /^(uk|britain|british|united|kingdom|parliament)/i, KEY_NUM = /(thirty|twenty|forty|sixty|eighteen|hundred|thousand|million|percent|five|weeks|miles|two\b)/i;
 
 export function flagCircle(ctx, kind, x, y, r) {
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();

@@ -326,7 +326,7 @@ export function gradientBG(top, bottom, mid) {
 }
 export function labelTex(text, { w = 512, h = 128, bg = '#222', fg = '#fff', font = 'bold 80px Inter' } = {}) {
   const c = canvas(w, h), x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
-  x.fillStyle = fg; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 4); return tex(c);
+  x.fillStyle = fg; x.font = font; const fw = x.measureText(text).width, mx = w * 0.84; if (fw > mx) x.font = font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n * mx / fw).toFixed(1) + 'px'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 4); return tex(c);
 }
 
 // waddle walk: moves nothing, just animates body

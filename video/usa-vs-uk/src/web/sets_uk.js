@@ -301,7 +301,7 @@ export function westminster() {
   box(120, 3.2, 20, '#bdb5a3', 0, -3, 18, g, false);
   o.campaigner = makeBall('uk', { r: 1.0, acc: 'rosette', expr: 'happy' }); o.campaigner.position.set(20, 0.2, 12); g.add(o.campaigner); o.actors.push(o.campaigner);
   const placard = new THREE.Group(); o.campaigner.add(placard); placard.position.set(1.3, 0, 0); cyl(0.05, 0.05, 2.6, '#7a5230', 0, 0, 0, placard, 6, false);
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0), new THREE.MeshBasicMaterial({ map: labelTex('VOTE ME!', { w: 256, h: 128, bg: '#ffd23f', fg: '#111', font: '900 56px Inter' }), side: THREE.DoubleSide })); pl.position.set(0, 2.8, 0.05); placard.add(pl); o.placard = placard;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0), new THREE.MeshBasicMaterial({ map: labelTex('VOTE ME!', { w: 512, h: 284, bg: '#ffd23f', fg: '#111', font: '900 110px Inter' }), side: THREE.DoubleSide })); pl.position.set(0, 2.8, 0.05); placard.add(pl); o.placard = placard;
   o.supporters = [];
   [[16.5, 13.5], [23.5, 13.5], [18, 15.8], [22, 15.8]].forEach(([x, z], k) => { const b = makeBall('uk', { r: 0.7, acc: k % 2 ? 'headphones' : 'beanie', expr: 'happy' }); b.position.set(x, 0.2, z); g.add(b); o.supporters.push(b); o.actors.push(b); });
   // boat on the river
