@@ -24,11 +24,11 @@ const PX=9.7,PZ=11;const FREE=(x,z)=>{const c=PX*K+Math.sin((z-PZ*K)*.09)*2.2;re
 const yard=()=>G('yard',()=>{const S=Q.mac(E.suburb(0,[[8.1,11.35,6,16]]).done());const R=rng(5);
  const near=Q.lawn(R,7500,R=>[PX*K+(R()-.5)*34,PZ*K+(R()-.45)*66,-1.7],FREE);S.s.add(Q.blades(near,{seg:5}));
  const far=Q.lawn(R,9000,R=>[lerp(8.15,11.3,R())*K,lerp(6,16,R())*K,-1.7],(x,z)=>Math.abs(x-PX*K)<17&&z>(PZ-.95)*K&&z<(PZ+1.1)*K?-1:FREE(x,z),{h:[2,3.8],w:[.22,.42]});S.s.add(Q.blades(far,{seg:3,cast:false}));
- const b=new Batch();const fp=(o,z)=>[PX*K+Math.sin((z*1)*.09)*2.2+o,PZ*K+z];b.plane('grass',9,80,'#8a7a4e',PX*K,-1.66,PZ*K);
+ const b=new Batch();const fp=(o,z)=>[PX*K+Math.sin((z*1)*.09)*2.2+o,PZ*K+z];b.plane('grass',9,80,'#8a7a4e',PX*K,-1.5,PZ*K);
  [[2.6,-3,4.6,0],[-3.1,2,5.4,0],[3.4,8,4.4,1],[-3.6,-9,5,1],[4,-14,5.6,0],[-4.5,14,4.2,0],[-2.6,-17,4.6,0]].forEach(([o,z,h,p])=>{const[x,q]=fp(o,z);Q.dandelion(b,x,q,h,-1.7,p);});
  [[-2.1,-4,.7],[2.0,1,.9],[2.2,-8,.6],[-2.2,6,.8],[-2.4,-12,.9],[2.3,12,.7],[1.9,4.5,.6]].forEach(([o,z,h])=>{const[x,q]=fp(o,z);Q.clover(b,x,q,h,-1.7);});
  {const[x,z]=fp(-3.4,-5.5);Q.mushroom(b,x,z,3.2,-1.7);const[x2,z2]=fp(3.1,5.5);Q.mushroom(b,x2,z2,1.9,-1.7,'#d89a5a');}
- for(let i=0;i<70;i++){const z=(R()-.5)*60,[x,q]=fp((R()-.5)*2.4*(R()<.5?1:1)+(R()<.5?1.25:-1.25),z);b.sph('matte',.06+R()*.13,['#a49a86','#8d8270','#c2b8a2'][i%3],x,-1.68,q,1.2,.7,1,8);}
+ for(let i=0;i<70;i++){const z=(R()-.5)*60,[x,q]=fp((R()-.5)*2.4*(R()<.5?1:1)+(R()<.5?1.25:-1.25),z);b.sph('matte',.06+R()*.13,['#a49a86','#8d8270','#c2b8a2'][i%3],x,-1.5,q,1.2,.7,1,8);}
  {const[x,z]=fp(4.4,-20);b.sph('skin',r(3.7),'#f4f1e8',x,-1.7+r(3.6),z,1,1,1,36);for(let i=0;i<34;i++){const a=i/34*2*PI;const p=q=>v3(x+Math.sin(q)*.86*r(3.72),-1.7+r(3.6)+Math.cos(q)*.86*r(3.72),z+r(3.72)*.5*Math.cos(q*2));b.tube('matte',p(a),p(a+2*PI/34),.035,'#c92f2f',5);}}
  Q.gnome(b,(9.7+.36)*K,-1.7,(PZ-1.0)*K-14,.15);
  // step details: doormat, key plants beside front steps
@@ -60,7 +60,7 @@ function dogS(t,a,b,cta){const S=yard();nat(S);S.up(t);vis(S,cta?['hero','nb','m
  if(cta)return{S,cam:cam(u,[[cx-16,y+2.0,cz+9.5,cx+3,y+7.6,cz-.6,54],[cx-13.4,y+1.7,cz+8.2,cx+3,y+6.6,cz-.4,54]]),sh:[cx+3,y,cz,15],near:.15,far:S.far};
  return{S,cam:cam(u,[[cx-14,y+2.6,cz+13,cx+5,y+8.2,cz-1,54],[cx-12.5,y+1.9,cz+11.6,cx+4.4,y+7.2,cz-1,54],[cx-11,y+1.4,cz+10,cx+3.6,y+6.2,cz-.6,54]]),sh:[cx+4,y,cz,17],near:.15,far:S.far};}
 // lawn jungle
-function jungle(t,a,b){const S=yard();nat(S);S.up(t);vis(S,['hero','nb','clerk','s1'],2);const y=-1.66,v=1.35;const zc=(PZ*K)+9-(t-a)*v;const path=z=>PX*K+Math.sin((z-PZ*K)*.09)*2.2;const L=[S.A.hero,S.A.nb,S.A.clerk,S.A.s1,S.m[0],S.m[1]];L.forEach((h,i)=>{const z=zc+[0,1.5,2.7,4.1,5.3,6.6][i],x=path(z)+[0,.35,-.4,.2,-.3,.3][i];const dx=path(z-.4)-path(z);at(h,x,z,PI+Math.atan2(-dx,.4),y);h.g.rotation.y=Math.atan2(dx,-.4);h.walk((t-a)*v+i*.7,{look:Math.sin(t*1.6+i*2)*.7});up(h,.3+.2*Math.sin(t+i));if(i===0){h.hand('R',v3(-.35,1.35+Math.sin(t*4)*.12,.5),v3(-1,-.2,-.3));}h.expr&&h.expr(i%2?'shock':'neutral',t);});
+function jungle(t,a,b){const S=yard();nat(S);S.up(t);vis(S,['hero','nb','clerk','s1'],2);const y=-1.5,v=1.35;const zc=(PZ*K)+9-(t-a)*v;const path=z=>PX*K+Math.sin((z-PZ*K)*.09)*2.2;const L=[S.A.hero,S.A.nb,S.A.clerk,S.A.s1,S.m[0],S.m[1]];L.forEach((h,i)=>{const z=zc+[0,1.5,2.7,4.1,5.3,6.6][i],x=path(z)+[0,.35,-.4,.2,-.3,.3][i];const dx=path(z-.4)-path(z);at(h,x,z,PI+Math.atan2(-dx,.4),y);h.g.rotation.y=Math.atan2(dx,-.4);h.walk((t-a)*v+i*.7,{look:Math.sin(t*1.6+i*2)*.7});up(h,.3+.2*Math.sin(t+i));if(i===0){h.hand('R',v3(-.35,1.35+Math.sin(t*4)*.12,.5),v3(-1,-.2,-.3));}h.expr&&h.expr(i%2?'shock':'neutral',t);});
  S.bug.forEach((q,i)=>{q.visible=true;const z=PZ*K-2-i*2.4+((t-a)*.5);q.position.set(path(z)+(i%2?1.0:-1.05),y+.02,z);q.rotation.y=Math.sin(t*2+i)*.3;q.scale.setScalar(1.7);});
  const u=(t-a)/(b-a);const z=zc;return{S,cam:cam(u,[[path(z-6)+.4,y+1.15,z-6.2,path(z),y+1.9,z,56],[path(z-5)-.3,y+1.3,z-5.4,path(z),y+2.0,z+.5,56],[path(z-4)-.2,y+1.6,z-4.6,path(z),y+1.8,z+1,56]],x=>x),sh:[path(z),y,z,12],near:.1,far:S.far};}
 // porch step = cliff
