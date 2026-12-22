@@ -73,7 +73,7 @@ Before delivering, tick off all of these:
 |---|-------|--------|--------|
 | 1 | USA vs Japan — What if all adults disappeared? | `video/usa-vs-japan/` | delivered |
 | 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | v2 delivered 2026-12-20 with all feedback applied (80.4 s; collision check clean; sources in SOURCES.md). Feedback received and added to this document: hook wording, the OVER 30 stamp, the area card, Oregon framing, loud SFX, highway flicker, heart-monitor beep, rostrum gap, VOTE ME placard, like/comment CTA |
-| 3 | USA vs Japan — What if every car suddenly disappeared? | `video/usa-vs-japan-cars/` | v1 (84.0 s). Produced from a detailed brief that overrides this document where they differ: realistic stylised 3D people instead of countryballs, no scores or statistics, own ending ("Which country wins?") instead of the like/comment CTA |
+| 3 | USA vs Japan — What if every car suddenly disappeared? | `video/usa-vs-japan-cars/` | v1 (84.0 s). Published on YouTube WorldWhatIf 2026-12-22: https://www.youtube.com/watch?v=HfGMP--brzU. Produced from a detailed brief that overrides this document where they differ: realistic stylised 3D people instead of countryballs, no scores or statistics, own ending ("Which country wins?") instead of the like/comment CTA |
 
 ## 9. Realistic 3D style (WorldWhatIf, from video 3)
 A video brief from the user overrides the sections above where they conflict. For the realistic "miniature world" style:
