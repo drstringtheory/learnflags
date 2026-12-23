@@ -1,0 +1,16 @@
+T=75.5;GAIN=([0,64,68,70,75.5],[0,0,1,2,1])
+#CUES
+LP='lowpass=f=1600,lowpass=f=2600'
+add('space',0,2.1,-27,0,.4);add('whoosh',1.5,.9,-28);add('swell',1.9,2.0,-27,.1,.4);add('laugh',2.3,1.5,-33,.1,.3)
+add('suburb',3.8,12.5,-35,.2);add('takeoff',4.6,1.3,-31,0,.4);add('takeoff',6.8,1.6,-29,0,.4);add('laugh',7.6,1.8,-34,.1,.4);add('bounce',9.3,.8,-31);add('takeoff',10.0,1.4,-31,0,.4);add('airwind',10.0,3.2,-34,.3,.4);add('bounce',12.6,.8,-31);add('heave',13.6,1.4,-33,.1);add('crowd',14.6,1.7,-34,.2,.4)
+add('car',16.3,1.3,-32,.1,.2);add('skid',17.3,2.4,-31,.05,.4,'lowpass=f=3000');add('gasp',17.9,1.2,-32);add('whoosh',19.7,.7,-31);add('skid',20.0,3.4,-34,.1,.6,'lowpass=f=2600');add('highway',19.9,8.5,-36,.2,.3);add('skid',24.5,3.4,-36,.3,.6,'lowpass=f=2200');add('swell',23.9,2.4,-31,.4,.5)
+add('jpstreet',28.4,6.3,-35,.2);add('bounce',28.7,.7,-29);add('bounce',29.5,.7,-30);add('bounce',30.4,.7,-30);add('laugh',29.3,1.8,-34,.1,.4);add('takeoff',31.4,1.4,-31,0,.4);add('gasp',32.5,1.2,-31);add('riser',31.6,1.6,-33,.6,.2)
+add('station',34.7,3.4,-34,.2);add('jtrain',34.9,3.2,-33,.6,.4,LP);add('crossing',38.2,4.0,-36,.1,.3,LP);add('jtrain',38.2,4.1,-32,.3,.6,LP)
+add('rainbed',42.4,5.0,-33,.3,.4)
+for i,t in enumerate((42.8,43.6,44.3,45.1,45.8,46.5)):add('slowdrop',t,.9,-29-(i%2),0,.3)
+add('town',47.4,4.4,-34,.2);add('bounce',48.6,.7,-32);add('bounce',50.4,.7,-32);add('cart',48.0,2.4,-37,.2);add('crowd',49.0,2.4,-36,.2)
+add('suburb',51.8,2.9,-36);add('powerdown',52.4,1.6,-32,0,.4,LP);add('jpstreet',54.7,3.1,-35,.1);add('steps',55.0,2.4,-37)
+add('impact',57.9,1.4,-27,0,.5);add('suburb',57.8,2.5,-36);add('bounce',59.0,.7,-33);add('highway',60.3,4.0,-35,.2);add('skid',60.8,3.2,-35,.2,.6,'lowpass=f=2200')
+add('jpstreet',64.3,3.7,-35,.2);add('bounce',65.5,.6,-30);add('bounce',66.8,.6,-30);add('riser',66.7,2.4,-30,.8,.1)
+add('boom',69.05,1.5,-22,0,.6);add('reveal',69.1,1.8,-27);add('crowd',69.0,2.0,-32,.1,.4)
+add('jpstreet',70.8,3.3,-36);add('laugh',70.9,2.2,-34,.1,.4);add('pop',71.2,.5,-29);add('pop',72.4,.5,-29);add('whoosh',73.85,.8,-27);add('space',74.1,1.4,-29,.1,.4)
