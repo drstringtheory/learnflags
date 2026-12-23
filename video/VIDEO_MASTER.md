@@ -78,7 +78,7 @@ Before delivering, tick off all of these:
 | 5 | USA vs Japan — What if it never stopped snowing? | `video/usa-vs-japan-snow/` | v1 (76.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-24 08:15 UTC |
 | 6 | USA vs Japan — What if everyone could fly? | `video/usa-vs-japan-fly/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 08:15 UTC |
 | 7 | USA vs Japan — What if we had the Moon's gravity? | `video/usa-vs-japan-moon/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 08:15 UTC |
-| 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. In production, planned for 2026-12-27 |
+| 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-27 08:15 UTC |
 | 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. In production, planned for 2026-12-28 |
 
 ## 9. Realistic 3D style (WorldWhatIf, from video 3)
