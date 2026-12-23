@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Inter;src:url(/fonts/Inter-Black.otf);font-weight:900}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/":"/three/","postprocessing":"/nm/postprocessing/build/index.js"}}</script>
+<script type=module>
+import {THREE,Batch,makeEnv,v3,tree,sky,U,MAT} from './core.js';import {Human,CAST,crowd} from './people.js';
+import {EffectComposer} from '/three/examples/jsm/postprocessing/EffectComposer.js';import {RenderPass} from '/three/examples/jsm/postprocessing/RenderPass.js';import {OutputPass} from '/three/examples/jsm/postprocessing/OutputPass.js';import {N8AOPass} from '/nm/n8ao/dist/N8AO.js';
+try{const W=1080,H=1920,r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NeutralToneMapping;makeEnv(r);
+const s=new THREE.Scene();s.add(sky('#3d86d8','#9fd0f2','#f3efe2'));s.add(new THREE.HemisphereLight('#cfe4ff','#9a8f78',1.5));const d=new THREE.DirectionalLight('#fff0d6',3.2);d.position.set(6,9,7);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-24,right:24,top:24,bottom:-24});d.shadow.normalBias=.03;s.add(d);
+await document.fonts.load('900 40px Inter');await document.fonts.load('40px IPAGothic','駅');const {gallery}=await import('./gallery.js');const t0=performance.now();gallery(s,new URLSearchParams(location.search).get('g')||'veh');
+window.gen=performance.now()-t0;
+const q=new URLSearchParams(location.search);const c=new THREE.PerspectiveCamera(+q.get('f')||38,W/H,.1,1000);const[cx,cy,cz,lx,ly,lz]=(q.get('c')||'0,2.2,9,0,.9,-1').split(',').map(Number);c.position.set(cx,cy,cz);c.lookAt(lx,ly,lz);
+const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});const co=new EffectComposer(r,rt);
+if(q.get('ao')!=='0'){const n=new N8AOPass(s,c,W,H);n.configuration.halfRes=true;n.configuration.aoRadius=.6;n.configuration.intensity=3;n.configuration.distanceFalloff=.6;n.setQualityMode('Low');n.configuration.gammaCorrection=false;co.addPass(n);}else co.addPass(new RenderPass(s,c));co.addPass(new OutputPass());
+co.render();const T=[];const px=new Uint8Array(4);for(let i=0;i<3;i++){const a=performance.now();U.time.value=i;co.render();r.getContext().readPixels(0,0,1,1,6408,5121,px);T.push(performance.now()-a);}
+window.info={gen,T,tri:r.info.render.triangles};window.shot=()=>r.domElement.toDataURL('image/jpeg',.9);window.READY=1;}catch(e){console.log('ERR',e.stack);window.READY=1;}
+</script>
