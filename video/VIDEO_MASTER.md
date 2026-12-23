@@ -79,7 +79,7 @@ Before delivering, tick off all of these:
 | 6 | USA vs Japan — What if everyone could fly? | `video/usa-vs-japan-fly/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 08:15 UTC |
 | 7 | USA vs Japan — What if we had the Moon's gravity? | `video/usa-vs-japan-moon/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 08:15 UTC |
 | 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-27 08:15 UTC |
-| 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. In production, planned for 2026-12-28 |
+| 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-28 08:15 UTC |
 
 ## 9. Realistic 3D style (WorldWhatIf, from video 3)
 A video brief from the user overrides the sections above where they conflict. For the realistic "miniature world" style:
@@ -92,3 +92,4 @@ A video brief from the user overrides the sections above where they conflict. Fo
 - Before rendering, run the lens check: `V=<key> node render.js lens a b step` lists moments when something closer than 1.5 m fills part of the picture (a shop flag and a platform roof were found this way). Plants that grow in the shader give false alarms; look at a still.
 - A small fix does not need a full render: `patch.sh key f0 f1` renders only that shot and splices it in on the frame.
 - Series are built on shared modules (`web/kit.js`, `web/fx.js`: moods, weather, props). A new video is one scene file, one cue list and one word-timing file. Alternate the winner over the series.
+- A fast camera move past regular stripes (window rows of a tower) strobes even without z-fighting: keep the shift per frame well under half a row. A whole-frame score (last column of `flick.py`) near 10 means this; normal shots stay under about 3.
