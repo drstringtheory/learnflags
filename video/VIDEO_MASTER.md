@@ -84,7 +84,7 @@ Before delivering, tick off all of these:
 | 11 | Brazil vs Indonesia — What if every animal became ten times bigger? | `video/brazil-vs-indonesia-giants/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 08:15 UTC |
 | 12 | China vs Nigeria — What if everyone suddenly had a twin? | `video/china-vs-nigeria-twins/` | v1 (81.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 13:15 UTC |
 | 13 | India vs Mexico — What if all food became 100x spicier? | `video/india-vs-mexico-spicy/` | v1 (79.5 s), own concept. In production, planned for 2026-12-26 18:15 UTC |
-| 14 | Nigeria vs Brazil — What if the Sun never set? | `video/nigeria-vs-brazil-sun/` | v1 (77.0 s), own concept. In production, planned for 2026-12-27 08:15 UTC |
+| 14 | Nigeria vs Brazil — What if the Sun never set? | `video/nigeria-vs-brazil-sun/` | v1 (77.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-27 08:15 UTC |
 
 **Publishing rhythm (user, December 2026):** three videos per day go online, at 08:15, 13:15 and 18:15 UTC (09:15, 14:15 and 19:15 Dutch winter time). At the end of every batch, read the live schedule and check that every video is planned exactly once; remove a duplicate and report it. Other profiles on the same account are not ours: leave them alone.
 
