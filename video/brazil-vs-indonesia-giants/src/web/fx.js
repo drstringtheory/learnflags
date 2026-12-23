@@ -31,7 +31,7 @@ export function mood(v){const S=v.S;if(S.noLight||!S.L)return;let m=v.m||S.m||'d
  const po=(m.pool===undefined?0:m.pool)*pw;if(po>0&&!S.pools&&S.lamps){S.pools=new THREE.Group();S.s.add(S.pools);S.pools.m=poolMat('#ffc27a',.5);for(const l of S.lamps){const q=new THREE.Mesh(new THREE.PlaneGeometry(9,9).rotateX(-PI/2),S.pools.m);q.position.set(l[1],.09,l[2]);q.renderOrder=4;S.pools.add(q);}}
  if(S.pools){S.pools.visible=po>0;S.pools.m.opacity=.5*po;}
  // point lights: fixed count of 3 so shaders are never rebuilt
- if(S.PL||v.pl){if(!S.PL){S.PL=[0,1,2].map(()=>{const p=new THREE.PointLight('#ffb866',0,14,1.7);S.s.add(p);return p;});}S.PL.forEach((p,i)=>{const q=v.pl&&v.pl[i];if(q){p.position.set(q[0],q[1],q[2]);p.color.set(q[3]||'#ffb866');p.intensity=q[4]||12;p.distance=q[5]||14;}else p.intensity=0;});}
+ if(S.PL||v.pl){if(!S.PL){S.PL=[0,1,2].map(()=>{const p=new THREE.PointLight('#ffb866',0,14,1.7);S.s.add(p);return p;});}S.PL.forEach((p,i)=>{const q=v.pl&&v.pl[i];if(q){p.position.set(q[0],q[1],q[2]);p.color.set(q[3]||'#ffb866');p.intensity=q[4]??12;p.distance=q[5]||14;}else p.intensity=0;});}
  // weather follows the camera
  if(v.flakes!==undefined||S.fl){if(!S.fl){S.fl=flakes();S.s.add(S.fl);}S.fl.visible=(v.flakes||0)>0;if(S.fl.visible){const u=S.fl.material.uniforms;u.uC.value.set(...v.cam.p);u.uK.value=v.flakes;const w=v.wind||0;u.uW.value=w;}}
  if(v.drops||S.dr){if(!S.dr){S.dr=drops();S.s.add(S.dr);}S.dr.visible=!!v.drops;if(v.drops)S.dr.userData.up(U.time.value,v.cam.p,v.drops);}

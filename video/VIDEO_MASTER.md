@@ -104,3 +104,6 @@ A video brief from the user overrides the sections above where they conflict. Fo
 - Joke effects stay harmless and readable: a flame breath points sideways past the face, never into the lens, so the expression stays visible.
 - Three people next to each other need about six metres of camera distance in 9:16; at four metres the outer two are cut off.
 - Street options (traffic, passers-by) must be passed when the street is set up for the shot; setting them afterwards does nothing.
+- Look at every entry in the jump list that is not a planned cut, frame by frame, before scheduling. That caught four real faults: a light whose strength 0 fell back to the default (use `??`, not `||`), two box tops at exactly the same height that flickered over a whole terrace, a stall post and a palm leaf passing right in front of the lens (the lens check misses thin leaves).
+- Runners in long skirts wear leggings in the skirt colour and take short steps, so a lifted knee never shows through.
+- To replace a scheduled video: cancel the old job, confirm it is gone from the live schedule, then upload the new file for the same time.
