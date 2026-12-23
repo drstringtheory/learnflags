@@ -1,0 +1,15 @@
+// node render.js stills "t1,t2" outdir | node render.js video a b out.mp4 | node render.js check a b step | node render.js nov "t1,.." dir (no overlay)
+const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs');
+const [,, mode, a, b, c, d] = process.argv;
+(async () => {
+  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=6000'] });
+  const pg = await br.newPage({ viewport: { width: 400, height: 600 } });
+  pg.on('console', m => { const s = m.text(); if (!/GL Driver|serialize Texture/.test(s)) console.log(s.slice(0, 500)); }); pg.on('pageerror', e => console.log('PERR', e.stack.slice(0, 600)));
+  await pg.goto('http://localhost:8790/index.html?v='+process.env.V); await pg.waitForFunction('window.READY||window.FAIL', null, { timeout: 90000 }); if (await pg.evaluate('window.FAIL')) process.exit(1);
+  const J = d => Buffer.from(d.split(',')[1], 'base64');
+  if (mode === 'stills' || mode === 'nov') { for (const t of a.split(',').map(Number)) { const t0 = Date.now(); try { const x = await pg.evaluate(([t, o]) => window.renderFrame(t, .9, o), [t, mode === 'stills']); fs.writeFileSync(`${b}/f_${t.toFixed(2)}.jpg`, J(x)); console.log(t, Date.now() - t0, 'ms', JSON.stringify(await pg.evaluate('info()'))); } catch (e) { console.log('FAIL', t, e.message.split('\n').slice(0,3).join(' ').slice(0,260)); } } await pg.evaluate('saveCache()'); }
+  else if (mode === 'lens') { let run=''; for (let t = +a; t < +b; t += +c) { const x = await pg.evaluate(t => window.lens(t), t); if (x > .02) console.log(t.toFixed(2), (x*100).toFixed(0)+'%'); } console.log('lens ok', a, b); }
+  else if (mode === 'check') { const agg = {}; for (let t = +a; t < +b; t += +c) { try { for (const x of await pg.evaluate(t => window.checkCollisions(t), t)) { const k = x.replace(/ d=.*| y=.*| @.*/, ''); (agg[k] ||= []).push(t.toFixed(2) + ' ' + x); } } catch (e) { console.log('FAIL', t, e.message.slice(0, 300)); } } for (const k in agg) console.log(agg[k].length, k, '|', agg[k][0], '|', agg[k][agg[k].length - 1]); console.log('checked', a, b); }
+  else { const f0 = +a, f1 = +b; const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', c], { stdio: ['pipe', 'inherit', 'inherit'] }); const t0 = Date.now(); for (let f = f0; f < f1; f++) { const x = await pg.evaluate(t => window.renderFrame(t, .95), f / 30); if (!ff.stdin.write(J(x))) await new Promise(r => ff.stdin.once('drain', r)); if ((f - f0) % 30 === 0) console.log(c, f, ((Date.now() - t0) / (f - f0 + 1)).toFixed(0), 'ms/f'); } ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log('DONE', c); }
+  await br.close();
+})().catch(e => { console.log('FATAL', e.message); process.exit(1); });

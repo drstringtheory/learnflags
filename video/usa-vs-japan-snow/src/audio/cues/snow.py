@@ -1,0 +1,15 @@
+T=76;GAIN=([0,65,67,71,76],[0,0,2,2,1])
+#CUES
+LP='lowpass=f=1600,lowpass=f=2600'
+add('space',0,2.1,-27,0,.4);add('whoosh',1.5,.9,-28);add('snowwind',2.0,2.8,-28,.1,.3);add('snowfall',2.4,2.2,-27,.2,.3)
+add('whoosh',4.55,.7,-31);add('kids',4.8,2.6,-33,.2);add('laugh',5.2,2.0,-32,.1,.4);add('snowsteps',5.0,2.3,-33);add('jpstreet',7.3,2.9,-36,.2);add('snowsteps',7.4,2.6,-34)
+add('snowwind',10.1,12.4,-33,.3,.4);add('shovel',10.4,3.4,-29,.1);add('snowsteps',14.1,2.8,-35);add('grass',14.2,2.6,-34,.1);add('bus',17.05,2.6,-32,.1);add('heave',17.4,2.0,-33);add('shovel',20.0,2.2,-33);add('snowsteps',19.9,2.4,-34)
+add('jpstreet',22.4,2.7,-36,.1);add('gasp',22.75,1.2,-31);add('snowsteps',22.9,2.0,-34);add('station',25.0,2.5,-33,.1)
+add('whoosh',27.2,.8,-30);add('snowfall',29.9,2.2,-29,.3,.4);add('reveal',30.8,2.0,-31)
+add('rural',33.1,5.3,-37,.2);add('snowwind',33.1,5.3,-34,.3);add('tick',34.6,.4,-34);add('snowsteps',33.6,3,-36);add('sprinkle',38.3,3.2,-29,.1);add('car',38.6,2.6,-36,.3)
+add('snowwind',41.45,3.3,-28,.2,.4);add('snowsteps',41.6,3.0,-33);add('impact',41.5,1.4,-27,0,.5)
+add('plow',44.65,3.4,-28,.1,.3);add('crowd',46.0,2.0,-35,.2);add('mower',48.0,2.7,-34,.15,.3,LP);add('snowfall',48.0,2.6,-32)
+add('shovel',50.6,3.9,-30,.1);add('snowfall',51.4,2.4,-30,.2);add('rural',50.6,3.9,-37);add('snowsteps',54.5,2.9,-31);add('jpstreet',54.5,2.9,-38);add('laugh',55.2,1.6,-36,.1,.4)
+add('snowwind',57.3,5.1,-28,.3,.4);add('impact',57.4,1.4,-26,0,.5);add('snowsteps',59.4,2.6,-35);add('bell',62.5,1.2,-33,0,.4,LP);add('snowsteps',62.4,2.8,-33);add('riser',64.2,2.6,-30,.8,.1)
+add('boom',66.8,1.5,-22,0,.6);add('reveal',66.85,2.4,-27);add('crowd',66.8,4.2,-31,.1,.4)
+add('jpstreet',70.9,3.7,-36);add('laugh',71.0,2.2,-34,.1,.4);add('pop',71.3,.5,-29);add('pop',72.6,.5,-29);add('whoosh',74.35,.8,-27);add('space',74.6,1.4,-29,.1,.4)
