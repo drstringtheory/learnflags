@@ -75,6 +75,11 @@ Before delivering, tick off all of these:
 | 2 | USA vs UK — What if everyone over 30 disappeared? | `video/usa-vs-uk/` | v2 delivered 2026-12-20 with all feedback applied (80.4 s; collision check clean; sources in SOURCES.md). Feedback received and added to this document: hook wording, the OVER 30 stamp, the area card, Oregon framing, loud SFX, highway flicker, heart-monitor beep, rostrum gap, VOTE ME placard, like/comment CTA |
 | 3 | USA vs Japan — What if every car suddenly disappeared? | `video/usa-vs-japan-cars/` | v1 (84.0 s). Published on YouTube WorldWhatIf 2026-12-22: https://www.youtube.com/watch?v=HfGMP--brzU. Produced from a detailed brief that overrides this document where they differ: realistic stylised 3D people instead of countryballs, no scores or statistics, own ending ("Which country wins?") instead of the like/comment CTA |
 | 4 | USA vs Japan — What if everyone shrank to 2 inches? | `video/usa-vs-japan-tiny/` | v1 (76.0 s), own concept. https://www.youtube.com/watch?v=jPWLO70yLJ4 (published 2026-12-23) |
+| 5 | USA vs Japan — What if it never stopped snowing? | `video/usa-vs-japan-snow/` | v1 (76.0 s), own concept. In production, planned for 2026-12-24 |
+| 6 | USA vs Japan — What if everyone could fly? | `video/usa-vs-japan-fly/` | v1 (78.0 s), own concept. In production, planned for 2026-12-25 |
+| 7 | USA vs Japan — What if we had the Moon's gravity? | `video/usa-vs-japan-moon/` | v1 (75.5 s), own concept. In production, planned for 2026-12-26 |
+| 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. In production, planned for 2026-12-27 |
+| 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. In production, planned for 2026-12-28 |
 
 ## 9. Realistic 3D style (WorldWhatIf, from video 3)
 A video brief from the user overrides the sections above where they conflict. For the realistic "miniature world" style:
@@ -84,3 +89,6 @@ A video brief from the user overrides the sections above where they conflict. Fo
 - Return to the same location later in the story (day 1 and day 21) so the change is visible.
 - Extra checks that caught real mistakes: overhead wires, pillars or signs passing right in front of the lens; vehicles whose door openings are closed below the window; unplaced extras left at the origin; captions covering the object the shot is about; wall text behind a title.
 - Coplanar ground planes in scaled sets can flip colour as a whole for several frames, which `flick.py` misses. Also run `jump.py file.mp4` (in `video/usa-vs-japan-tiny/src/`): every reported jump near 1.0 must be a real cut.
+- Before rendering, run the lens check: `V=<key> node render.js lens a b step` lists moments when something closer than 1.5 m fills part of the picture (a shop flag and a platform roof were found this way). Plants that grow in the shader give false alarms; look at a still.
+- A small fix does not need a full render: `patch.sh key f0 f1` renders only that shot and splices it in on the frame.
+- Series are built on shared modules (`web/kit.js`, `web/fx.js`: moods, weather, props). A new video is one scene file, one cue list and one word-timing file. Alternate the winner over the series.
