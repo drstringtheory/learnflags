@@ -82,7 +82,7 @@ Before delivering, tick off all of these:
 | 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 13:15 UTC |
 | 10 | India vs China — What if every phone disappeared? | `video/india-vs-china-phones/` | v1 (82.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 18:15 UTC |
 | 11 | Brazil vs Indonesia — What if every animal became ten times bigger? | `video/brazil-vs-indonesia-giants/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 08:15 UTC |
-| 12 | China vs Nigeria — What if everyone suddenly had a twin? | `video/china-vs-nigeria-twins/` | v1 (81.0 s), own concept. In production, planned for 2026-12-26 13:15 UTC |
+| 12 | China vs Nigeria — What if everyone suddenly had a twin? | `video/china-vs-nigeria-twins/` | v1 (81.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 13:15 UTC |
 | 13 | India vs Mexico — What if all food became 100x spicier? | `video/india-vs-mexico-spicy/` | v1 (79.5 s), own concept. In production, planned for 2026-12-26 18:15 UTC |
 | 14 | Nigeria vs Brazil — What if the Sun never set? | `video/nigeria-vs-brazil-sun/` | v1 (77.0 s), own concept. In production, planned for 2026-12-27 08:15 UTC |
 
