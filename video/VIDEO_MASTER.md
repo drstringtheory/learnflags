@@ -76,10 +76,17 @@ Before delivering, tick off all of these:
 | 3 | USA vs Japan — What if every car suddenly disappeared? | `video/usa-vs-japan-cars/` | v1 (84.0 s). Published on YouTube WorldWhatIf 2026-12-22: https://www.youtube.com/watch?v=HfGMP--brzU. Produced from a detailed brief that overrides this document where they differ: realistic stylised 3D people instead of countryballs, no scores or statistics, own ending ("Which country wins?") instead of the like/comment CTA |
 | 4 | USA vs Japan — What if everyone shrank to 2 inches? | `video/usa-vs-japan-tiny/` | v1 (76.0 s), own concept. https://www.youtube.com/watch?v=jPWLO70yLJ4 (published 2026-12-23) |
 | 5 | USA vs Japan — What if it never stopped snowing? | `video/usa-vs-japan-snow/` | v1 (76.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-24 08:15 UTC |
-| 6 | USA vs Japan — What if everyone could fly? | `video/usa-vs-japan-fly/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 08:15 UTC |
-| 7 | USA vs Japan — What if we had the Moon's gravity? | `video/usa-vs-japan-moon/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-26 08:15 UTC |
-| 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-27 08:15 UTC |
-| 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-28 08:15 UTC |
+| 6 | USA vs Japan — What if everyone could fly? | `video/usa-vs-japan-fly/` | v1 (78.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-24 13:15 UTC |
+| 7 | USA vs Japan — What if we had the Moon's gravity? | `video/usa-vs-japan-moon/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-24 18:15 UTC |
+| 8 | USA vs Japan — What if plants grew 100x faster? | `video/usa-vs-japan-plants/` | v1 (75.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 08:15 UTC |
+| 9 | USA vs Japan — What if the power went out for 30 days? | `video/usa-vs-japan-blackout/` | v1 (76.5 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 13:15 UTC |
+| 10 | India vs China — What if every phone disappeared? | `video/india-vs-china-phones/` | v1 (82.0 s), own concept. Scheduled on YouTube WorldWhatIf for 2026-12-25 18:15 UTC |
+| 11 | Brazil vs Indonesia — What if every animal became ten times bigger? | `video/brazil-vs-indonesia-giants/` | v1 (78.0 s), own concept. In production, planned for 2026-12-26 08:15 UTC |
+| 12 | China vs Nigeria — What if everyone suddenly had a twin? | `video/china-vs-nigeria-twins/` | v1 (81.0 s), own concept. In production, planned for 2026-12-26 13:15 UTC |
+| 13 | India vs Mexico — What if all food became 100x spicier? | `video/india-vs-mexico-spicy/` | v1 (79.5 s), own concept. In production, planned for 2026-12-26 18:15 UTC |
+| 14 | Nigeria vs Brazil — What if the Sun never set? | `video/nigeria-vs-brazil-sun/` | v1 (77.0 s), own concept. In production, planned for 2026-12-27 08:15 UTC |
+
+**Publishing rhythm (user, December 2026):** three videos per day go online, at 08:15, 13:15 and 18:15 UTC (09:15, 14:15 and 19:15 Dutch winter time). At the end of every batch, read the live schedule and check that every video is planned exactly once; remove a duplicate and report it. Other profiles on the same account are not ours: leave them alone.
 
 ## 9. Realistic 3D style (WorldWhatIf, from video 3)
 A video brief from the user overrides the sections above where they conflict. For the realistic "miniature world" style:
@@ -93,3 +100,7 @@ A video brief from the user overrides the sections above where they conflict. Fo
 - A small fix does not need a full render: `patch.sh key f0 f1` renders only that shot and splices it in on the frame.
 - Series are built on shared modules (`web/kit.js`, `web/fx.js`: moods, weather, props). A new video is one scene file, one cue list and one word-timing file. Alternate the winner over the series.
 - A fast camera move past regular stripes (window rows of a tower) strobes even without z-fighting: keep the shift per frame well under half a row. A whole-frame score (last column of `flick.py`) near 10 means this; normal shots stay under about 3.
+- Other countries than the US and Japan: `web/world.js` (streets, casts and vehicles for India, China, Indonesia, Brazil, Nigeria, Mexico), `web/world2.js` (parks, coast, farm, forest, village, squares, dam, rooftops and animals) and `web/kit2.js` (country-pair globe and finale, props). A pair is `pairKit('br','id')`. Pick countries with large populations.
+- Joke effects stay harmless and readable: a flame breath points sideways past the face, never into the lens, so the expression stays visible.
+- Three people next to each other need about six metres of camera distance in 9:16; at four metres the outer two are cut off.
+- Street options (traffic, passers-by) must be passed when the street is set up for the shot; setting them afterwards does nothing.
